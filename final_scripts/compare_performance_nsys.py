@@ -72,6 +72,8 @@ def _pipeline_command(args: argparse.Namespace, workers: int, backend: str,
     ]
     if args.tile_size is not None:
         command.extend(("--tile-size", str(args.tile_size)))
+    if backend == "gpu" and args.gpu_prefetch:
+        command.extend(("--prefetch", str(args.gpu_prefetch)))
     command.extend(("--kernel-sigma", str(args.kernel_sigma),
                     "--threshold-sigma", str(args.threshold_sigma),
                     "--min-area", str(args.min_area)))
@@ -481,6 +483,10 @@ def main(selected_tier: str | None = None) -> None:
     parser.add_argument("--input", required=True, help="FITS directory, file, or glob")
     parser.add_argument("--cpu-workers", type=int, default=None,
                         help="worker count; standalone scripts default to the allocated CPU count")
+    parser.add_argument("--gpu-workers", type=int, default=None,
+                        help="process count for the GPU pipeline; defaults to the CPU worker count")
+    parser.add_argument("--gpu-prefetch", type=int, default=0,
+                        help="number of FITS frames to read ahead with one GPU worker")
     parser.add_argument("--results-dir", required=True, type=Path)
     parser.add_argument("--tile-size", type=int, default=None)
     parser.add_argument("--repeats", type=int, default=5,
@@ -499,6 +505,17 @@ def main(selected_tier: str | None = None) -> None:
         parser.error("--repeats must be positive")
     if args.cpu_workers is not None and args.cpu_workers < 1:
         parser.error("--cpu-workers must be positive")
+    if args.gpu_workers is not None and args.gpu_workers < 1:
+        parser.error("--gpu-workers must be positive")
+    if args.gpu_workers is not None and selected_tier not in (None, "multicore_gpu"):
+        parser.error("--gpu-workers requires a GPU tier")
+    if args.gpu_prefetch < 0:
+        parser.error("--gpu-prefetch must be nonnegative")
+    max_cpus = _available_cpus()
+    cpu_workers = args.cpu_workers or max_cpus
+    gpu_workers = args.gpu_workers or cpu_workers
+    if args.gpu_prefetch and (selected_tier not in (None, "multicore_gpu") or gpu_workers != 1):
+        parser.error("--gpu-prefetch requires a GPU tier with one worker")
     if selected_tier is None and args.cpu_workers is None and not args.wall_clock_only:
         parser.error("--cpu-workers is required when comparing all tiers")
     if selected_tier == "single_core_cpu" and args.cpu_workers not in (None, 1):
@@ -518,26 +535,19 @@ def main(selected_tier: str | None = None) -> None:
         parser.error(f"results directory is not empty: {args.results_dir}; choose a new directory")
     args.results_dir.mkdir(parents=True, exist_ok=True)
 
-    cpu_workers = args.cpu_workers or _available_cpus()
-    max_cpus = _available_cpus()
-    # run_batch warns when workers exceed the CPU affinity, but its actual
-    # process count is capped by the number of input files.
-    effective_workers = min(cpu_workers, len(paths))
-    if selected_tier is not None:
-        active_workers = 1 if selected_tier == "single_core_cpu" else cpu_workers
-        if active_workers > max_cpus:
-            print(f"warning: requested {active_workers} workers but only {max_cpus} CPUs are available")
-        if active_workers > len(paths):
-            print(f"note: {len(paths)} files limit run_batch to at most {len(paths)} workers")
-        print(f"inputs: {len(paths)}; tier: {selected_tier}; requested workers: {active_workers}; "
-              f"expected effective workers: {min(active_workers, len(paths))}")
-    else:
-        if cpu_workers > max_cpus:
-            print(f"warning: requested {cpu_workers} workers but only {max_cpus} CPUs are available")
-        if cpu_workers > len(paths):
-            print(f"note: {len(paths)} files limit run_batch to at most {len(paths)} workers")
-        print(f"inputs: {len(paths)}; requested multicore workers: {cpu_workers}; "
-              f"expected effective workers: {effective_workers}")
+    available_tiers = [
+        ("single_core_cpu", 1, "staged"),
+        ("multicore_cpu", cpu_workers, "staged"),
+        ("multicore_gpu", gpu_workers, "gpu"),
+    ]
+    configurations = [spec for spec in available_tiers
+                      if selected_tier is None or spec[0] == selected_tier]
+    print(f"inputs: {len(paths)}")
+    for tier, workers, _ in configurations:
+        if workers > max_cpus:
+            print(f"warning: {tier} requested {workers} workers with {max_cpus} CPUs available")
+        print(f"{tier}: {workers} worker processes requested, "
+              f"{min(workers, len(paths))} effective")
     if args.wall_clock_only:
         print("Wall-clock-only comparison: unprofiled pipeline executions.", flush=True)
     else:
@@ -548,16 +558,6 @@ def main(selected_tier: str | None = None) -> None:
         perf = shutil.which("perf")
         print(f"perf: {'available' if perf else 'not found (CPU counters will be empty)'}")
 
-    if selected_tier is None:
-        configurations = [
-            ("single_core_cpu", 1, "staged"),
-            ("multicore_cpu", cpu_workers, "staged"),
-            ("multicore_gpu", cpu_workers, "gpu"),
-        ]
-    else:
-        workers = 1 if selected_tier == "single_core_cpu" else cpu_workers
-        backend = "gpu" if selected_tier == "multicore_gpu" else "staged"
-        configurations = [(selected_tier, workers, backend)]
     summaries = []
     for tier, workers, pipeline_backend in configurations:
         tier_dir = args.results_dir if selected_tier else args.results_dir / tier
@@ -576,6 +576,7 @@ def main(selected_tier: str | None = None) -> None:
             "workers_requested": workers,
             "workers_effective": min(workers, len(paths)),
             "pipeline_backend": pipeline_backend,
+            "prefetch_depth": args.gpu_prefetch if pipeline_backend == "gpu" else 0,
             "repeats": args.repeats,
             "wall_samples_s": json.dumps(samples),
             "median_wall_s": statistics.median(samples),
@@ -638,7 +639,10 @@ def main(selected_tier: str | None = None) -> None:
             "median_wall_s": row["median_wall_s"],
             "workers_requested": row["workers_requested"],
             "workers_effective": row["workers_effective"],
+            "pipeline_backend": row["pipeline_backend"],
+            "prefetch_depth": row["prefetch_depth"],
         } for row in summaries},
+        "worker_note": "Worker counts refer to processes. GPU processes use their default CUDA device.",
         "nsys_metrics_note": (
             "GPU kernel and memcpy sums aggregate activity durations across workers; "
             "they may exceed elapsed wall time when activities overlap. "

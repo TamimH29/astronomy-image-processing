@@ -5,8 +5,10 @@ import contextlib
 import multiprocessing as mp
 import os
 import warnings
-from concurrent.futures import ProcessPoolExecutor, as_completed
-from typing import Sequence
+from collections import deque
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from itertools import islice
+from typing import Iterator, Sequence
 
 from . import detection, io_fits
 from .interfaces import DetectionParams, Source
@@ -57,6 +59,34 @@ def _failure(path: str, error: BaseException) -> RuntimeError:
                         f"{type(error).__name__}: {error}")
 
 
+def _process_with_prefetch(paths: Sequence[str], params: DetectionParams,
+                           tile_size: int | None, mask_zero_border: bool,
+                           prefetch: int) -> Iterator[tuple[str, str, list[Source]]]:
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="fits-reader") as reader:
+        remaining = iter(paths)
+
+        def submit(path):
+            return path, reader.submit(io_fits.read_fits, path,
+                                       mask_zero_border=mask_zero_border)
+
+        pending = deque(submit(path) for path in islice(remaining, min(prefetch, len(paths))))
+        try:
+            while pending:
+                path, future = pending.popleft()
+                try:
+                    image = future.result()
+                    next_path = next(remaining, None)
+                    if next_path is not None:
+                        pending.append(submit(next_path))
+                    sources = detection.process_image(image, params, tile_size)
+                except Exception as error:
+                    raise _failure(path, error) from error
+                yield path, image.image_id, sources
+        finally:
+            for _, future in pending:
+                future.cancel()
+
+
 def _record(results: dict, origin: dict, image_id: str,
             sources: list[Source], path: str) -> None:
     if image_id in results:
@@ -67,7 +97,8 @@ def _record(results: dict, origin: dict, image_id: str,
 
 
 def run_batch(paths: Sequence[str], params: DetectionParams,
-              n_workers: int, tile_size: int | None = None, *, mask_zero_border: bool = False
+              n_workers: int, tile_size: int | None = None, *,
+              mask_zero_border: bool = False, prefetch: int = 0,
               ) -> dict[str, list[Source]]:
     """Process many images with a ProcessPoolExecutor (not threads: the GIL
     limits CPU-bound threads). tile_size=None means whole-image parallelism
@@ -79,12 +110,19 @@ def run_batch(paths: Sequence[str], params: DetectionParams,
     "spawn" start method on every platform: it behaves the same on Windows
     and Linux and is safe with CUDA, which does not survive fork.
 
+    With one worker, prefetch is the number of upcoming frames a reader thread
+    can load while the calling thread processes the current frame.
+
     Any failing file aborts the batch with a RuntimeError naming the path.
     """
     paths = [os.fspath(p) for p in paths]
     if (isinstance(n_workers, bool) or not isinstance(n_workers, int)
             or n_workers < 1):
         raise ValueError("n_workers must be a positive integer")
+    if isinstance(prefetch, bool) or not isinstance(prefetch, int) or prefetch < 0:
+        raise ValueError("prefetch must be a nonnegative integer")
+    if prefetch and n_workers != 1:
+        raise ValueError("prefetch requires n_workers=1")
     if len(set(paths)) != len(paths):
         raise ValueError("duplicate paths in batch")
 
@@ -98,7 +136,12 @@ def run_batch(paths: Sequence[str], params: DetectionParams,
                       "available CPUs; workers will compete for cores")
     workers = min(n_workers, len(paths))
 
-    if workers == 1:
+    if prefetch:
+        with contextlib.closing(_process_with_prefetch(
+                paths, params, tile_size, mask_zero_border, prefetch)) as processed:
+            for path, image_id, sources in processed:
+                _record(results, origin, image_id, sources, path)
+    elif workers == 1:
         for path in paths:
             try:
                 image_id, sources = _process_one(path, params, tile_size, mask_zero_border)

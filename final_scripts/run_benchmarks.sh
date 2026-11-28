@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run the existing TACC performance and accuracy jobs from a WSL Bash shell.
 # INPUT_DIR, RESULTS_DIR, and REPEATS have the same role as in the Slurm jobs.
+# GPU_WORKERS sets the process count for both GPU benchmark passes.
 set -eo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -19,16 +20,24 @@ python -c 'import numpy, scipy, astropy; import cupy as cp; print("CuPy", cp.__v
 mkdir -p "$RESULTS_DIR"
 
 for tier in one_core all_cores_cpu gpu; do
+    worker_args=()
+    if [[ "$tier" == gpu && -n "${GPU_WORKERS:-}" ]]; then
+        worker_args=(--gpu-workers "$GPU_WORKERS")
+    fi
     python -u "final_scripts/compare_performance_${tier}.py" \
         --input "$INPUT_DIR" --tile-size 1024 --repeats "$REPEATS" \
-        --results-dir "$RESULTS_DIR/performance-$tier" \
+        --results-dir "$RESULTS_DIR/performance-$tier" "${worker_args[@]}" \
         2>&1 | tee "$RESULTS_DIR/performance-$tier.log"
 done
 
 for tier in one_core all_cores_cpu gpu; do
+    worker_args=()
+    if [[ "$tier" == gpu && -n "${GPU_WORKERS:-}" ]]; then
+        worker_args=(--workers "$GPU_WORKERS")
+    fi
     python -u "final_scripts/compare_accuracy_${tier}.py" \
         --input "$INPUT_DIR" --tile-size 1024 \
-        --results-dir "$RESULTS_DIR/accuracy-$tier" \
+        --results-dir "$RESULTS_DIR/accuracy-$tier" "${worker_args[@]}" \
         2>&1 | tee "$RESULTS_DIR/accuracy-$tier.log"
 done
 
@@ -53,6 +62,15 @@ with (root / 'summary.csv').open('w', newline='') as stream:
 seconds = {row['tier']: float(row['median_wall_s']) for row in rows}
 comparison = {
     'median_wall_s': seconds,
+    'worker_counts_by_tier': {
+        row['tier']: {
+            'workers_requested': int(row['workers_requested']),
+            'workers_effective': int(row['workers_effective']),
+            'pipeline_backend': row['pipeline_backend'],
+        }
+        for row in rows
+    },
+    'worker_note': 'Worker counts refer to processes. GPU processes use their default CUDA device.',
     'speedups_from_unprofiled_median_wall_time': {
         'multicore_cpu_vs_single_core_cpu': _ratio(seconds['single_core_cpu'], seconds['multicore_cpu']),
         'multicore_gpu_vs_multicore_cpu': _ratio(seconds['multicore_cpu'], seconds['multicore_gpu']),

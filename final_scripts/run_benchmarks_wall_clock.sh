@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Compare the three production tiers using unprofiled wall-clock time only.
+# Set GPU_WORKERS=1 and GPU_PREFETCH=2 to read two frames ahead on the GPU tier.
 set -eo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,6 +13,14 @@ REPEATS="${REPEATS:-5}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export CUPY_CACHE_DIR="${CUPY_CACHE_DIR:-$PROJECT_DIR/benchmarks/results/local-cuda12/cupy-cache}"
 
+gpu_args=()
+if [[ -n "${GPU_WORKERS:-}" ]]; then
+    gpu_args+=(--gpu-workers "$GPU_WORKERS")
+fi
+if [[ -n "${GPU_PREFETCH:-}" ]]; then
+    gpu_args+=(--gpu-prefetch "$GPU_PREFETCH")
+fi
+
 python -u final_scripts/compare_performance_nsys.py --wall-clock-only \
     --input "$INPUT_DIR" --tile-size 1024 --repeats "$REPEATS" \
-    --results-dir "$RESULTS_DIR"
+    --results-dir "$RESULTS_DIR" "${gpu_args[@]}"

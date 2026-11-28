@@ -29,6 +29,8 @@ def main(argv=None) -> None:
     ap.add_argument("--input", required=True, help="directory or glob of FITS files")
     ap.add_argument("--output", required=True, help="catalog path (.csv or .fits)")
     ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--prefetch", type=int, default=0,
+                    help="number of FITS frames to read ahead with one processing worker")
     ap.add_argument("--tile-size", type=int, default=None,
                     help="omit for whole-image processing")
     ap.add_argument("--backend", choices=["cpu", "gpu"], default="cpu")
@@ -47,6 +49,11 @@ def main(argv=None) -> None:
     ap.add_argument("--benchmark-repeats", type=int, default=3,
                     help="number of timing runs used for the reported median")
     args = ap.parse_args(argv)
+
+    if args.prefetch < 0:
+        ap.error("--prefetch must be nonnegative")
+    if args.prefetch and (args.workers != 1 or args.benchmark):
+        ap.error("--prefetch requires a catalog run with --workers 1")
 
     paths = collect_paths(args.input)
     if not paths:
@@ -75,7 +82,7 @@ def main(argv=None) -> None:
         return
 
     results = run_batch(paths, params, args.workers, args.tile_size,
-                        mask_zero_border=args.mask_zero_border)
+                        mask_zero_border=args.mask_zero_border, prefetch=args.prefetch)
     all_sources = [s for image_id in sorted(results) for s in results[image_id]]
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     write_catalog(all_sources, args.output)
