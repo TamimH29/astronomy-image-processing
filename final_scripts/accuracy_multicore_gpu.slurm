@@ -12,7 +12,7 @@
 #SBATCH -A TRA25006
 #SBATCH -N 1
 #SBATCH -n 1
-#SBATCH -c 72
+#SBATCH -c 36
 #SBATCH -t 04:00:00
 
 set -eo pipefail
@@ -38,4 +38,4 @@ nvidia-smi
 
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 python final_scripts/compare_accuracy_gpu.py \
-    --input "$INPUT_DIR" --tile-size 1024 --results-dir "$RESULTS_DIR"
+    --input "$INPUT_DIR" --workers "$SLURM_CPUS_PER_TASK" --tile-size 1024 --results-dir "$RESULTS_DIR"

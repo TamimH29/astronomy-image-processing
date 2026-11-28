@@ -12,7 +12,7 @@
 #SBATCH -A TRA25006
 #SBATCH -N 1
 #SBATCH -n 1
-#SBATCH -c 72
+#SBATCH -c 36
 #SBATCH -t 08:00:00
 
 set -eo pipefail
