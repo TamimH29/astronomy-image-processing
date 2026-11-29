@@ -1,4 +1,7 @@
 """Person 2: run_batch tests (worker-count invariance and error handling)."""
+import threading
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from astropy.io import fits
@@ -49,6 +52,48 @@ def test_matches_direct_process_image(fits_files):
             image, params, 40)
 
 
+@pytest.mark.parametrize("depth", [1, 2, 20])
+def test_prefetch_matches_sequential_catalog(fits_files, depth):
+    params = DetectionParams()
+    assert run_batch(fits_files, params, 1, 40, prefetch=depth) == run_batch(
+        fits_files, params, 1, 40)
+
+
+def test_prefetch_overlaps_reads_with_bounded_lookahead(monkeypatch):
+    paths = ["first", "second", "third", "fourth"]
+    caller = threading.get_ident()
+    processing_started = threading.Event()
+    third_read = threading.Event()
+    fourth_read = threading.Event()
+    reader_threads = set()
+    processed = []
+
+    def read(path, *, mask_zero_border):
+        reader_threads.add(threading.get_ident())
+        assert mask_zero_border
+        if path == "third":
+            assert processing_started.wait(timeout=5)
+            third_read.set()
+        if path == "fourth":
+            fourth_read.set()
+        return SimpleNamespace(image_id=path)
+
+    def process(image, params, tile_size):
+        assert threading.get_ident() == caller
+        if image.image_id == "first":
+            processing_started.set()
+            assert third_read.wait(timeout=5)
+            assert not fourth_read.is_set()
+        processed.append(image.image_id)
+        return []
+
+    monkeypatch.setattr(io_fits, "read_fits", read)
+    monkeypatch.setattr(detection, "process_image", process)
+    run_batch(paths, DetectionParams(), 1, mask_zero_border=True, prefetch=2)
+    assert processed == paths
+    assert len(reader_threads) == 1 and caller not in reader_threads
+
+
 def test_keys_sorted_and_input_order_irrelevant(fits_files):
     params = DetectionParams()
     forward = run_batch(fits_files, params, 2)
@@ -61,12 +106,12 @@ def test_empty_batch():
     assert run_batch([], DetectionParams(), 4) == {}
 
 
-@pytest.mark.parametrize("workers", [1, 2])
-def test_bad_file_names_the_path(fits_files, tmp_path, workers):
+@pytest.mark.parametrize(("workers", "prefetch"), [(1, 0), (1, 2), (2, 0)])
+def test_bad_file_names_the_path(fits_files, tmp_path, workers, prefetch):
     bad = tmp_path / "broken.fits"
     bad.write_bytes(b"this is not a FITS file")
     with pytest.raises(RuntimeError, match="broken.fits"):
-        run_batch(fits_files[:2] + [str(bad)], DetectionParams(), workers)
+        run_batch(fits_files[:2] + [str(bad)], DetectionParams(), workers, prefetch=prefetch)
 
 
 @pytest.mark.parametrize("workers", [1, 2])
@@ -91,6 +136,12 @@ def test_duplicate_paths_raise(fits_files):
 def test_invalid_worker_count(fits_files, workers):
     with pytest.raises(ValueError, match="n_workers"):
         run_batch(fits_files, DetectionParams(), workers)
+
+
+@pytest.mark.parametrize(("workers", "prefetch"), [(1, -1), (1, True), (1, 1.5), (2, 2)])
+def test_invalid_prefetch_configuration(fits_files, workers, prefetch):
+    with pytest.raises(ValueError, match="prefetch"):
+        run_batch(fits_files, DetectionParams(), workers, prefetch=prefetch)
 
 
 def test_thread_env_is_restored(monkeypatch):
