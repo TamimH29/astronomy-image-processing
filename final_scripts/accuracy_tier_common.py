@@ -55,6 +55,8 @@ def run_tier(tier: str) -> None:
                         help="new or empty directory for this tier's output")
     parser.add_argument("--workers", type=int, default=None,
                         help="worker processes; defaults to 1 or the job's available CPU count")
+    parser.add_argument("--prefetch", type=int, default=0,
+                        help="number of FITS frames to read ahead with one processing worker")
     parser.add_argument("--tile-size", type=int, default=None)
     parser.add_argument("--match-radius", type=float, default=3.0)
     parser.add_argument("--kernel-sigma", type=float, default=2.0)
@@ -73,6 +75,10 @@ def run_tier(tier: str) -> None:
         workers = args.workers if args.workers is not None else _available_workers()
         if workers < 1:
             parser.error("--workers must be positive")
+    if args.prefetch < 0:
+        parser.error("--prefetch must be nonnegative")
+    if args.prefetch and workers != 1:
+        parser.error("--prefetch requires one worker")
     if args.tile_size is not None and args.tile_size < 1:
         parser.error("--tile-size must be positive")
     if not math.isfinite(args.match_radius) or args.match_radius <= 0:
@@ -95,7 +101,7 @@ def run_tier(tier: str) -> None:
         pipeline_backend=config["pipeline_backend"],
     )
     result = run_batch(paths, params, workers, args.tile_size,
-                       mask_zero_border=args.mask_zero_border)
+                       mask_zero_border=args.mask_zero_border, prefetch=args.prefetch)
     flat = [source for image_id in sorted(result) for source in result[image_id]]
     catalog_path = args.results_dir / "catalog.csv"
     write_catalog(flat, str(catalog_path))
@@ -108,6 +114,7 @@ def run_tier(tier: str) -> None:
         "workers_requested": workers,
         "workers_effective_max": min(workers, len(paths)),
         "pipeline_backend": config["pipeline_backend"],
+        "prefetch_depth": args.prefetch,
         "tile_size": args.tile_size,
         "match_radius_pix": args.match_radius,
         "detection_params": asdict(params),

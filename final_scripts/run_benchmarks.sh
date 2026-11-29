@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the existing TACC performance and accuracy jobs from a WSL Bash shell.
 # INPUT_DIR, RESULTS_DIR, and REPEATS have the same role as in the Slurm jobs.
-# GPU_WORKERS sets the process count for both GPU benchmark passes.
+# GPU_WORKERS sets the GPU process count. GPU_PREFETCH sets the FITS read-ahead depth.
 set -eo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,29 +15,47 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_TH
 export CUPY_CACHE_DIR="${CUPY_CACHE_DIR:-$PROJECT_DIR/benchmarks/results/local-cuda12/cupy-cache}"
 
 [[ -d "$INPUT_DIR" ]] || { echo "Input directory not found: $INPUT_DIR" >&2; exit 1; }
+performance_gpu_args=()
+accuracy_gpu_args=()
+if [[ -n "${GPU_WORKERS:-}" ]]; then
+    performance_gpu_args+=(--gpu-workers "$GPU_WORKERS")
+    accuracy_gpu_args+=(--workers "$GPU_WORKERS")
+fi
+if [[ -n "${GPU_PREFETCH:-}" ]]; then
+    if [[ ! "$GPU_PREFETCH" =~ ^[0-9]+$ ]]; then
+        echo "GPU_PREFETCH must be a nonnegative integer" >&2
+        exit 2
+    fi
+    if [[ "$GPU_PREFETCH" =~ [1-9] && "${GPU_WORKERS:-}" != 1 ]]; then
+        echo "GPU_PREFETCH requires GPU_WORKERS=1" >&2
+        exit 2
+    fi
+    performance_gpu_args+=(--gpu-prefetch "$GPU_PREFETCH")
+    accuracy_gpu_args+=(--prefetch "$GPU_PREFETCH")
+fi
 nsys --version
 python -c 'import numpy, scipy, astropy; import cupy as cp; print("CuPy", cp.__version__, "GPU count:", cp.cuda.runtime.getDeviceCount()); assert cp.cuda.runtime.getDeviceCount() > 0'
 mkdir -p "$RESULTS_DIR"
 
 for tier in one_core all_cores_cpu gpu; do
-    worker_args=()
-    if [[ "$tier" == gpu && -n "${GPU_WORKERS:-}" ]]; then
-        worker_args=(--gpu-workers "$GPU_WORKERS")
+    tier_args=()
+    if [[ "$tier" == gpu ]]; then
+        tier_args=("${performance_gpu_args[@]}")
     fi
     python -u "final_scripts/compare_performance_${tier}.py" \
         --input "$INPUT_DIR" --tile-size 1024 --repeats "$REPEATS" \
-        --results-dir "$RESULTS_DIR/performance-$tier" "${worker_args[@]}" \
+        --results-dir "$RESULTS_DIR/performance-$tier" "${tier_args[@]}" \
         2>&1 | tee "$RESULTS_DIR/performance-$tier.log"
 done
 
 for tier in one_core all_cores_cpu gpu; do
-    worker_args=()
-    if [[ "$tier" == gpu && -n "${GPU_WORKERS:-}" ]]; then
-        worker_args=(--workers "$GPU_WORKERS")
+    tier_args=()
+    if [[ "$tier" == gpu ]]; then
+        tier_args=("${accuracy_gpu_args[@]}")
     fi
     python -u "final_scripts/compare_accuracy_${tier}.py" \
         --input "$INPUT_DIR" --tile-size 1024 \
-        --results-dir "$RESULTS_DIR/accuracy-$tier" "${worker_args[@]}" \
+        --results-dir "$RESULTS_DIR/accuracy-$tier" "${tier_args[@]}" \
         2>&1 | tee "$RESULTS_DIR/accuracy-$tier.log"
 done
 
@@ -67,6 +85,7 @@ comparison = {
             'workers_requested': int(row['workers_requested']),
             'workers_effective': int(row['workers_effective']),
             'pipeline_backend': row['pipeline_backend'],
+            'prefetch_depth': int(row['prefetch_depth']),
         }
         for row in rows
     },
