@@ -29,6 +29,8 @@ struct DeblendProfile {
     std::size_t markers = 0, children = 0, passes = 0;
     std::size_t queue_pushes = 0, queue_pops = 0, queue_peak = 0;
     double prepare_ms = 0, marker_ms = 0, watershed_ms = 0, pruning_ms = 0, total_ms = 0;
+    double refinement_ms = 0;
+    bool fit_attempted = false, fit_accepted = false;
 };
 struct DetectionResult {
     std::vector<Measurement> rows;
@@ -41,5 +43,5 @@ DetectionResult detect(const float* residual, const float* filtered, const bool*
                        std::size_t min_area, bool deblend, std::size_t separation,
                        double prominence, std::size_t threads,
                        const float* peak_image = nullptr, std::size_t centroid_radius = 2,
-                       bool profile = false);
+                       bool profile = false, bool refine_blends = false, double noise_sigma = 0);
 } // namespace astro_cpu

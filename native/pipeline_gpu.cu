@@ -4,6 +4,108 @@
 constexpr int INT_MAX = 2147483647;
 #define INFINITY (__longlong_as_double(0x7ff0000000000000ULL))
 
+struct BlendGpuWork {
+    BlendStamp stamp;
+    BlendFit fit, single;
+    BlendProposal proposal;
+    double jac[256*9], residual[256], sums[256], terms[90], normal[81], gradient[9];
+    int active;
+};
+
+__device__ void blend_gpu_fit(BlendGpuWork& work) {
+    int t=threadIdx.x,lane=t&31,warp=t>>5;
+    for(int iteration=0;iteration<64;++iteration) {
+        int n=work.fit.parameters;
+        if(work.fit.done) break;
+        double j[9]={},r=0;
+        if(t<work.stamp.width*work.stamp.height && work.stamp.use[t]) {
+            r=(blend_model(work.fit.p,n,t%work.stamp.width,t/work.stamp.width,j)-work.stamp.value[t])/work.stamp.noise;
+            for(int k=0;k<n;++k)j[k]/=work.stamp.noise;
+        }
+        for(int k=0;k<n;++k)work.jac[t*9+k]=j[k];
+        work.residual[t]=r;work.sums[t]=r*r;
+        __syncthreads();
+        for(int c=warp;c<n*n+n;c+=8) {
+            double total=0;
+            for(int p=lane;p<256;p+=32) {
+                if(c<n*n) total+=work.jac[p*9+c/n]*work.jac[p*9+c%n];
+                else total+=work.jac[p*9+c-n*n]*work.residual[p];
+            }
+            for(int s=16;s;s>>=1)total+=__shfl_down_sync(0xffffffffu,total,s);
+            if(!lane)work.terms[c]=total;
+        }
+        for(int s=128;s;s>>=1){if(t<s)work.sums[t]+=work.sums[t+s];__syncthreads();}
+        if(!t) {
+            for(int a=0;a<n;++a){work.gradient[a]=work.terms[n*n+a];for(int b=0;b<n;++b)work.normal[a*9+b]=work.terms[a*n+b];}
+            blend_step(work.fit,work.stamp,work.normal,work.gradient,work.sums[0]);
+        }
+        __syncthreads();
+        if(!work.fit.valid)break;
+        r=0;
+        if(t<work.stamp.width*work.stamp.height && work.stamp.use[t])
+            r=(blend_model(work.fit.trial,n,t%work.stamp.width,t/work.stamp.width,j)-work.stamp.value[t])/work.stamp.noise;
+        work.sums[t]=r*r;__syncthreads();
+        for(int s=128;s;s>>=1){if(t<s)work.sums[t]+=work.sums[t+s];__syncthreads();}
+        if(!t)blend_finish(work.fit,work.sums[0]);
+        __syncthreads();
+    }
+    if(!t && !work.fit.done)work.fit.valid=0;
+    __syncthreads();
+}
+
+extern "C" __global__ void init_blend_boxes(int* boxes,int n,int h,int w) {
+    int p=blockIdx.x*blockDim.x+threadIdx.x;
+    if(p<=n){boxes[p*4]=w;boxes[p*4+1]=h;boxes[p*4+2]=-1;boxes[p*4+3]=-1;}
+}
+extern "C" __global__ void blend_boxes(const int* parents,int* boxes,int n,int w) {
+    int p=blockIdx.x*blockDim.x+threadIdx.x;
+    if(p>=n || !parents[p])return;
+    int* b=boxes+parents[p]*4;int y=p/w,x=p%w;
+    atomicMin(b,x);atomicMin(b+1,y);atomicMax(b+2,x);atomicMax(b+3,y);
+}
+extern "C" __global__ void refine_pairs(const float* residual,const bool* valid,
+    const int* raw_parents,const int* boxes,const long long* areas,const long long* marker_counts,
+    const double* noise,signed char* status,double* models,int* markers,int h,int w,int min_area,int separation) {
+    int parent=blockIdx.x+1,t=threadIdx.x;const int* b=boxes+parent*4;
+    int x0=b[0]-2,y0=b[1]-2,ww=b[2]-b[0]+5,hh=b[3]-b[1]+5;
+    if(marker_counts[parent]!=1 || areas[parent]<max(10,2*min_area) || *noise<=0 ||
+       x0<0 || y0<0 || x0+ww>w || y0+hh>h || ww>16 || hh>16)return;
+    __shared__ BlendGpuWork work;
+    int pixels=ww*hh;bool observed=false;
+    if(t<pixels){int p=(y0+t/ww)*w+x0+t%ww;observed=valid[p];
+        work.stamp.value[t]=residual[p];work.stamp.own[t]=raw_parents[p]==parent;
+        work.stamp.use[t]=observed && (raw_parents[p]==0 || raw_parents[p]==parent);}
+    int coverage=__syncthreads_count(observed);
+    if(coverage*10<pixels*9)return;
+    if(!t){work.stamp.x0=x0;work.stamp.y0=y0;work.stamp.width=ww;work.stamp.height=hh;work.stamp.noise=*noise;
+        work.active=blend_seed(work.stamp,work.fit);if(work.active)status[parent]=-1;}
+    __syncthreads();if(!work.active)return;
+    blend_gpu_fit(work);
+    if(!t){work.single=work.fit;work.active=work.single.valid && work.single.done && blend_second(work.stamp,work.single,separation,work.fit);}
+    __syncthreads();if(!work.active)return;
+    blend_gpu_fit(work);
+    if(!t && blend_proposal(work.stamp,work.single,work.fit,separation,min_area,work.proposal)) {
+        status[parent]=1;
+        for(int j=0;j<8;++j)models[parent*8+j]=work.proposal.component[j];
+        for(int j=0;j<2;++j){int q=work.proposal.marker[j];markers[parent*2+j]=(y0+q/ww)*w+x0+q%ww;}
+    }
+}
+extern "C" __global__ void apply_blend_labels(int* labels,const int* parents,
+    const signed char* status,const double* models,const int* first,const int* second,int n,int w) {
+    int p=blockIdx.x*blockDim.x+threadIdx.x;
+    if(p>=n || status[parents[p]]!=1)return;
+    int parent=parents[p];const double* m=models+parent*8;double z[2];
+    for(int c=0;c<2;++c){double dx=p%w-m[c*4+1],dy=p/w-m[c*4+2],s=m[c*4+3];z[c]=m[c*4]*exp(-(dx*dx+dy*dy)/(2*s*s));}
+    labels[p]=z[1]>z[0]?second[parent]:first[parent];
+}
+extern "C" __global__ void apply_blend_centers(double* rows,const long long* peaks,
+    const int* parents,const signed char* status,const double* models,const int* first,int n) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i>=n)return;int parent=parents[peaks[i]];if(status[parent]!=1)return;
+    int child=i+1==first[parent]?0:1;
+    rows[i*8]=models[parent*8+child*4+1];rows[i*8+1]=models[parent*8+child*4+2];
+}
+
 // Exact global order statistics. Each radix pass narrows the two middle
 // ranks without sorting or copying the image. Histograms and rank state stay
 // on device; signed IEEE-754 keys preserve every bit of the original doubles.

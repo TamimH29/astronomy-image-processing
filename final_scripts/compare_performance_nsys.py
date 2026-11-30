@@ -83,6 +83,7 @@ def _pipeline_command(args: argparse.Namespace, workers: int, backend: str,
         command.append("--no-background-refinement")
     if args.no_deblend:
         command.append("--no-deblend")
+    command.append("--refine-blends" if getattr(args, "refine_blends", False) else "--no-refine-blends")
     return command
 
 
@@ -501,6 +502,7 @@ def main(selected_tier: str | None = None) -> None:
     parser.add_argument("--mask-zero-border", action="store_true")
     parser.add_argument("--no-background-refinement", action="store_true")
     parser.add_argument("--no-deblend", action="store_true")
+    parser.add_argument("--refine-blends", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--wall-clock-only", action="store_true",
                         help="run only unprofiled timing repetitions; skip all diagnostics")
     args = parser.parse_args()
@@ -646,6 +648,11 @@ def main(selected_tier: str | None = None) -> None:
         writer.writerows(summaries)
 
     comparison = {
+        "detection_params": {
+            "kernel_sigma": args.kernel_sigma, "threshold_sigma": args.threshold_sigma,
+            "min_area": args.min_area, "refine_blends": args.refine_blends,
+            "refine_background": not args.no_background_refinement, "deblend": not args.no_deblend,
+        },
         "tier_results": {row["tier"]: {
             "median_wall_s": row["median_wall_s"],
             "workers_requested": row["workers_requested"],

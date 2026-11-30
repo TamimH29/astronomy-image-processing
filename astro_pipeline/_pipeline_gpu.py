@@ -21,7 +21,8 @@ from .interfaces import ImageData, Source
 def _kernels(device):
     import cupy as cp
     source = Path(__file__).resolve().parents[1] / "native" / "pipeline_gpu.cu"
-    return cp.RawModule(code=source.read_text(), options=("--std=c++20", "--fmad=false"))
+    header = source.with_name("blend_fit.hpp").read_text()
+    return cp.RawModule(code=header+"\n"+source.read_text(), options=("--std=c++20", "--fmad=false"))
 
 
 class Workspace:
@@ -375,6 +376,29 @@ class Workspace:
                 markers[fallback] = True
                 markers = markers.reshape(self.shape)
 
+    def refine_pairs(self, residual, raw_parents, parents, count, sizes, markers, noise, params):
+        cp = self.cp
+        if not count:
+            return None
+        h, w = self.shape
+        boxes = cp.empty((count+1, 4), cp.int32)
+        self.launch("init_blend_boxes", count+1, (boxes, np.int32(count), np.int32(h), np.int32(w)))
+        self.launch("blend_boxes", parents.size, (parents, boxes, np.int32(parents.size), np.int32(w)))
+        points = cp.flatnonzero(markers)
+        marker_counts = cp.bincount(parents.ravel()[points], minlength=count+1)
+        status = cp.zeros(count+1, cp.int8)
+        models = cp.empty((count+1, 8), cp.float64)
+        peaks = cp.empty((count+1, 2), cp.int32)
+        self.module.get_function("refine_pairs")((count,), (256,),
+            (residual, self.valid, raw_parents, boxes, sizes, marker_counts, noise,
+             status, models, peaks, np.int32(h), np.int32(w), np.int32(params.min_area),
+             np.int32(params.deblend_min_separation)))
+        accepted = cp.flatnonzero(status == 1)
+        if self.profile:
+            self.metrics["blend_fit_candidates"] = int(self.scalar(cp.count_nonzero(status)))
+            self.metrics["blend_fit_accepted"] = int(accepted.size)
+        return status, models, peaks, accepted
+
     def measure(self, residual, filtered, noise, params, peak_image=None):
         cp = self.cp
         with self.stage("detect"):
@@ -382,12 +406,12 @@ class Workspace:
             threshold = cp.where(noise == 0, floor, params.threshold_sigma*noise)
             prominence = cp.maximum(cp.maximum(params.deblend_prominence_sigma*noise, floor), np.finfo(np.float32).tiny)
             with self.stage("label"):
-                parents, count = self.ndimage.label(self.valid & (filtered.astype(cp.float64) > threshold),
+                raw_parents, count = self.ndimage.label(self.valid & (filtered.astype(cp.float64) > threshold),
                                                     structure=cp.ones((3, 3), cp.uint8))
-                sizes = cp.bincount(parents.ravel(), minlength=count+1)
+                sizes = cp.bincount(raw_parents.ravel(), minlength=count+1)
                 keep = sizes >= params.min_area
                 keep[0] = False
-                parents = cp.where(keep[parents], parents, cp.int32(0))
+                parents = cp.where(keep[raw_parents], raw_parents, cp.int32(0))
             peaks = filtered if peak_image is None else peak_image
             with self.stage("deblend"):
                 if params.deblend:
@@ -397,7 +421,25 @@ class Workspace:
                     markers = cp.zeros(peaks.size+1, cp.bool_)
                     markers[strongest[1:]] = True
                     markers = markers[:-1].reshape(self.shape)
+                refinement = None
+                if params.refine_blends and params.deblend:
+                    with self.stage("blend_refinement"):
+                        refinement = self.refine_pairs(residual, raw_parents, parents, count, sizes, markers, noise, params)
                 labels, points, split = self.watershed(peaks, parents, count, markers, params.min_area)
+                first = None
+                if refinement is not None:
+                    status, models, fitted_peaks, accepted = refinement
+                    if accepted.size:
+                        first = cp.zeros(count+1, cp.int32)
+                        cp.maximum.at(first, parents.ravel()[points], cp.arange(1, points.size+1, dtype=cp.int32))
+                        second = cp.zeros_like(first)
+                        second[accepted] = cp.arange(points.size+1, points.size+accepted.size+1, dtype=cp.int32)
+                        self.launch("apply_blend_labels", parents.size, (labels, parents, status, models, first, second,
+                                    np.int32(parents.size), np.int32(self.shape[1])))
+                        parent_ids = parents.ravel()[points]
+                        points = cp.concatenate((cp.where(status[parent_ids] == 1, fitted_peaks[parent_ids, 0], points),
+                                                 fitted_peaks[accepted, 1].astype(cp.int64)))
+                        split = cp.concatenate((split, cp.zeros(accepted.size, cp.bool_)))
             with self.stage("measurement"):
                 pixels = cp.flatnonzero(labels)
                 order = cp.argsort(labels.ravel()[pixels])
@@ -408,6 +450,9 @@ class Workspace:
                     self.module.get_function("measure")((points.size,), (256,),
                         (residual, pixels, starts, points, split, rows, np.int32(self.shape[1]),
                          np.int32(max(2, math.ceil(params.kernel_sigma)))))
+                    if first is not None:
+                        self.launch("apply_blend_centers", points.size,
+                                    (rows, points, parents, status, models, first, np.int32(points.size)))
             self.labels = labels
             with self.stage("gpu_d2h"):
                 result = rows.get()

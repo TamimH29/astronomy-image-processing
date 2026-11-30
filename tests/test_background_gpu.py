@@ -173,7 +173,7 @@ def test_invalid_statistics_selection_and_stale_native_extension(monkeypatch):
         background.estimate_background(pixels)
     monkeypatch.setenv("ASTRO_BACKGROUND_STATS_BACKEND", "gpu")
     monkeypatch.setenv("ASTRO_BACKGROUND_BACKEND", "cpp")
-    monkeypatch.setattr(background, "import_module", lambda _: SimpleNamespace(API_VERSION=2))
+    monkeypatch.setattr(background, "import_module", lambda _: SimpleNamespace(API_VERSION=3))
     with pytest.raises(ImportError, match="lacks GPU statistics support.*rebuild"):
         background.estimate_background(pixels)
 

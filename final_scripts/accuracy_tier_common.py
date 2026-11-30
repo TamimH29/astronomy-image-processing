@@ -65,6 +65,7 @@ def run_tier(tier: str) -> None:
     parser.add_argument("--mask-zero-border", action="store_true")
     parser.add_argument("--no-background-refinement", action="store_true")
     parser.add_argument("--no-deblend", action="store_true")
+    parser.add_argument("--refine-blends", action=argparse.BooleanOptionalAction, default=False)
     args = parser.parse_args()
 
     if config["single_core"]:
@@ -99,6 +100,7 @@ def run_tier(tier: str) -> None:
         refine_background=not args.no_background_refinement,
         deblend=not args.no_deblend,
         pipeline_backend=config["pipeline_backend"],
+        refine_blends=args.refine_blends,
     )
     result = run_batch(paths, params, workers, args.tile_size,
                        mask_zero_border=args.mask_zero_border, prefetch=args.prefetch)

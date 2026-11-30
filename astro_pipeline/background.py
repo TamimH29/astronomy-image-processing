@@ -100,7 +100,7 @@ def _native_module(stage):
             f"ASTRO_{stage}_BACKEND=cpp requires the native background extension; "
             "build it with CMake for this Python interpreter"
         ) from error
-    if getattr(native, "API_VERSION", 0) != 2:
+    if getattr(native, "API_VERSION", 0) != 3:
         raise ImportError("native CPU extension is stale; rebuild it with CMake for this Python interpreter")
     return native
 

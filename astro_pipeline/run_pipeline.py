@@ -42,6 +42,8 @@ def main(argv=None) -> None:
     ap.add_argument("--mask-zero-border", action="store_true", help="declare border-connected zeros to be missing coverage")
     ap.add_argument("--no-background-refinement", action="store_true", help="disable iterative source exclusion for comparisons")
     ap.add_argument("--no-deblend", action="store_true", help="keep one source per connected component")
+    ap.add_argument("--refine-blends", action=argparse.BooleanOptionalAction, default=False,
+                    help="confirm compact two-source blends with bounded local fits")
     ap.add_argument("--deblend-min-separation", type=int, default=3, help="minimum distance between peak markers in pixels")
     ap.add_argument("--deblend-prominence-sigma", type=float, default=1.0, help="minimum peak-to-saddle height in pre-filter noise units")
     ap.add_argument("--benchmark", action="store_true",
@@ -65,7 +67,7 @@ def main(argv=None) -> None:
                              deblend=not args.no_deblend,
                              deblend_min_separation=args.deblend_min_separation,
                              deblend_prominence_sigma=args.deblend_prominence_sigma,
-                             pipeline_backend=args.pipeline_backend)
+                             pipeline_backend=args.pipeline_backend, refine_blends=args.refine_blends)
 
     if args.benchmark:
         timings = benchmark(
