@@ -4,6 +4,100 @@
 constexpr int INT_MAX = 2147483647;
 #define INFINITY (__longlong_as_double(0x7ff0000000000000ULL))
 
+// Exact global order statistics. Each radix pass narrows the two middle
+// ranks without sorting or copying the image. Histograms and rank state stay
+// on device; signed IEEE-754 keys preserve every bit of the original doubles.
+extern "C" __global__ void median_histogram(const double* samples,
+    unsigned* partial, const unsigned long long* state, int n, int shift) {
+    __shared__ unsigned counts[512];
+    int t = threadIdx.x, lane = t & 31;
+    counts[t] = counts[t+256] = 0;
+    __syncthreads();
+    unsigned long long p0 = shift == 56 ? 0 : state[0];
+    unsigned long long p1 = shift == 56 ? 0 : state[1];
+    unsigned long long mask = shift == 56 ? 0 : ~0ULL << (shift+8);
+    for (int base = blockIdx.x*256; base < n; base += gridDim.x*256) {
+        int i = base+t;
+        bool live = i < n;
+        unsigned long long bits = live ? __double_as_longlong(samples[i]) : 0;
+        unsigned long long key = bits & 0x8000000000000000ULL ? ~bits : bits ^ 0x8000000000000000ULL;
+        unsigned bin = (key >> shift) & 255;
+        bool keep = live && (key & mask) == p0;
+        unsigned members = __ballot_sync(0xffffffffu, keep);
+        if (keep) {
+            unsigned group = __match_any_sync(members, bin);
+            if (lane == __ffs(group)-1) atomicAdd(counts+bin, __popc(group));
+        }
+        if (p0 != p1) {
+            keep = live && (key & mask) == p1;
+            members = __ballot_sync(0xffffffffu, keep);
+            if (keep) {
+                unsigned group = __match_any_sync(members, bin);
+                if (lane == __ffs(group)-1) atomicAdd(counts+256+bin, __popc(group));
+            }
+        }
+    }
+    __syncthreads();
+    partial[blockIdx.x*512+t] = counts[t];
+    partial[blockIdx.x*512+t+256] = counts[t+256];
+}
+
+extern "C" __global__ void median_select(const unsigned* partial,
+    unsigned long long* state, double* result, int blocks, int n, int shift) {
+    __shared__ unsigned counts[2048];
+    __shared__ unsigned warp_totals[16];
+    int t = threadIdx.x, bin = t & 255, part = t >> 8;
+    unsigned a = 0, b = 0;
+    for (int block = part; block < blocks; block += 4) {
+        a += partial[block*512+bin];
+        b += partial[block*512+bin+256];
+    }
+    counts[part*512+bin] = a; counts[part*512+bin+256] = b;
+    __syncthreads();
+    if (t < 256) {
+        a = counts[t]+counts[512+t]+counts[1024+t]+counts[1536+t];
+        b = counts[t+256]+counts[768+t]+counts[1280+t]+counts[1792+t];
+        int lane = t & 31, warp = t >> 5;
+        for (int offset = 1; offset < 32; offset <<= 1) {
+            unsigned va = __shfl_up_sync(0xffffffffu, a, offset);
+            unsigned vb = __shfl_up_sync(0xffffffffu, b, offset);
+            if (lane >= offset) { a += va; b += vb; }
+        }
+        if (lane == 31) { warp_totals[warp] = a; warp_totals[warp+8] = b; }
+        counts[t] = a; counts[t+256] = b;
+    }
+    __syncthreads();
+    if (t < 256) {
+        for (int warp = 0; warp < t/32; ++warp) {
+            counts[t] += warp_totals[warp];
+            counts[t+256] += warp_totals[warp+8];
+        }
+    }
+    __syncthreads();
+    if (t) return;
+    unsigned long long p0 = shift == 56 ? 0 : state[0];
+    unsigned long long p1 = shift == 56 ? 0 : state[1];
+    bool common = p0 == p1;
+    for (int rank = 0; rank < 2; ++rank) {
+        unsigned long long remaining = shift == 56 ? (n-1+rank)/2 : state[rank+2];
+        int start = rank && !common ? 256 : 0;
+        int lo = 0, hi = 256;
+        while (lo < hi) {
+            int mid = (lo+hi)/2;
+            if (counts[start+mid] > remaining) hi = mid;
+            else lo = mid+1;
+        }
+        state[rank] = (rank ? p1 : p0) | ((unsigned long long)lo << shift);
+        state[rank+2] = remaining-(lo ? counts[start+lo-1] : 0);
+    }
+    if (!shift) {
+        unsigned long long lo = state[0], hi = state[1], sign = 0x8000000000000000ULL;
+        double lower = __longlong_as_double(lo & sign ? lo ^ sign : ~lo);
+        double upper = __longlong_as_double(hi & sign ? hi ^ sign : ~hi);
+        *result = n & 1 ? lower : (lower+upper)*.5;
+    }
+}
+
 // The distances on either side of a sorted row's median are ordered when
 // traversed away from the center. Select their kth merged value exactly.
 __device__ double deviation_rank(const double* row, int lo, int hi,
@@ -22,10 +116,7 @@ __device__ double deviation_rank(const double* row, int lo, int hi,
     }
 }
 
-extern "C" __global__ void clipped_mesh_medians(const double* samples,
-                                                double* result, int width) {
-    if (threadIdx.x) return;
-    const double* row = samples + (long long)blockIdx.x*width;
+__device__ double clipped_row_median(const double* row, int width) {
     int lo = 0, hi = width;
     while (lo < hi) {
         int mid = lo+(hi-lo)/2;
@@ -34,18 +125,16 @@ extern "C" __global__ void clipped_mesh_medians(const double* samples,
     }
     hi = lo; lo = 0;
     if (!hi) {
-        result[blockIdx.x] = __longlong_as_double(0x7ff8000000000000ULL);
-        return;
+        return __longlong_as_double(0x7ff8000000000000ULL);
     }
-    for (int iteration = 0; iteration < 6; ++iteration) {
+    for (int iteration = 0; ; ++iteration) {
         int count = hi-lo, split = lo+count/2;
         double center = (row[lo+(count-1)/2]+row[split])*.5;
         double lower = deviation_rank(row, lo, hi, center, (count-1)/2);
         double upper = count%2 ? lower : deviation_rank(row, lo, hi, center, count/2);
         double noise = ((lower+upper)*.5)*1.4826;
         if (noise == 0. || iteration == 5) {
-            result[blockIdx.x] = center;
-            return;
+            return center;
         }
         // Preserve the original absolute-difference predicate at roundoff ties.
         int a = lo, b = split;
@@ -62,11 +151,100 @@ extern "C" __global__ void clipped_mesh_medians(const double* samples,
             else b = mid;
         }
         if (next_lo == lo && a == hi) {
-            result[blockIdx.x] = center;
-            return;
+            return center;
         }
         lo = next_lo; hi = a;
     }
+}
+
+extern "C" __global__ void clipped_mesh_medians(const double* samples,
+                                                double* result, int width) {
+    if (!threadIdx.x)
+        result[blockIdx.x] = clipped_row_median(samples + (long long)blockIdx.x*width, width);
+}
+
+// Each mesh fits in shared memory. Sort it independently and keep clipping
+// local, avoiding the generic sort's row keys and intermediate global merges.
+// Monotonic IEEE-754 keys use integer comparisons without changing any sample
+// bits. Restore doubles before the existing median/MAD arithmetic.
+extern "C" __global__ void sort_clipped_mesh_medians(const double* samples,
+    double* result, int width, int padded) {
+    extern __shared__ unsigned long long keys[];
+    int t = threadIdx.x;
+    constexpr unsigned long long sign = 0x8000000000000000ULL;
+    for (int p = t; p < padded; p += blockDim.x) {
+        double value = p < width ? samples[(long long)blockIdx.x*width+p] : INFINITY;
+        unsigned long long bits = __double_as_longlong(value);
+        keys[p] = bits & sign ? ~bits : bits ^ sign;
+    }
+    __syncthreads();
+    for (int size = 2; size <= padded; size <<= 1) {
+        int stride = size >> 1;
+        for (; stride >= 32; stride >>= 1) {
+            for (int p = t; p < padded; p += blockDim.x) {
+                int q = p ^ stride;
+                if (q > p) {
+                    unsigned long long a = keys[p], b = keys[q];
+                    if ((a > b) == ((p & size) == 0)) {
+                        keys[p] = b; keys[q] = a;
+                    }
+                }
+            }
+            __syncthreads();
+        }
+        // The remaining partners share a warp. Keep each group in registers
+        // instead of exchanging it through shared memory at every stride.
+        for (int p = t; p < padded; p += blockDim.x) {
+            unsigned long long value = keys[p];
+            unsigned mask = __activemask();
+            for (int step = stride; step; step >>= 1) {
+                unsigned long long other = __shfl_xor_sync(mask, value, step);
+                bool lower = ((p & step) == 0) == ((p & size) == 0);
+                if (lower ? value > other : value < other) value = other;
+            }
+            keys[p] = value;
+        }
+        __syncthreads();
+    }
+    double* row = reinterpret_cast<double*>(keys);
+    for (int p = t; p < padded; p += blockDim.x) {
+        unsigned long long key = keys[p];
+        row[p] = __longlong_as_double(key & sign ? key ^ sign : ~key);
+    }
+    __syncthreads();
+    if (!t) result[blockIdx.x] = clipped_row_median(row, width);
+}
+
+// Exact radius-eight disk dilation, including zero padding outside the image.
+// Ballot-pack a 32x8 output tile and its halo once; each lane then checks disk
+// row intervals in those shared bitsets instead of loading 197 neighbors.
+extern "C" __global__ void dilate_disk8(const bool* seed, const bool* valid,
+                                       bool* output, int h, int w) {
+    __shared__ unsigned packed[24][3];
+    int lane = threadIdx.x, warp = threadIdx.y;
+    for (int row = warp; row < 24; row += 8) {
+        int y = blockIdx.y*8 + row - 8;
+        for (int word = 0; word < 3; ++word) {
+            int x = blockIdx.x*32 + lane + (word-1)*32;
+            bool value = y >= 0 && y < h && x >= 0 && x < w && seed[y*w+x];
+            unsigned bits = __ballot_sync(0xffffffffu, value);
+            if (!lane) packed[row][word] = bits;
+        }
+    }
+    __syncthreads();
+    const int radii[17] = {0,3,5,6,6,7,7,7,8,7,7,7,6,6,5,3,0};
+    bool found = false;
+    #pragma unroll
+    for (int dy = 0; dy < 17; ++dy) {
+        int r = radii[dy], row = warp+dy;
+        unsigned long long bits = lane < 8
+            ? ((unsigned long long)packed[row][1] << 32) | packed[row][0]
+            : ((unsigned long long)packed[row][2] << 32) | packed[row][1];
+        int offset = lane + (lane < 8 ? 32 : 0) - r;
+        found |= ((bits >> offset) & ((1u << (2*r+1))-1)) != 0;
+    }
+    int y = blockIdx.y*8 + warp, x = blockIdx.x*32 + lane;
+    if (y < h && x < w) output[y*w+x] = found && valid[y*w+x];
 }
 
 extern "C" __global__ void fill_mesh(double* mesh, const bool* measured,
@@ -128,6 +306,11 @@ extern "C" __global__ void reconstruct(const double* input, double* output,
     const int* active, int* next_active) {
     int bx = blockIdx.x, by = blockIdx.y, tilesx = gridDim.x;
     if (!active[by * tilesx + bx]) return;
+    int y = by*8 + threadIdx.y, x = bx*32 + threadIdx.x;
+    bool inside = y < h && x < w;
+    // Label-zero pixels never change, and both seed buffers initially agree.
+    // Skip empty parent tiles before loading their halos or doing local steps.
+    if (!__syncthreads_or(inside && labels[y*w+x])) return;
     constexpr int stride = 34, shared_n = 340;
     __shared__ double a[shared_n], b[shared_n];
     __shared__ int lab[shared_n];
@@ -141,35 +324,34 @@ extern "C" __global__ void reconstruct(const double* input, double* output,
     }
     if (!t) changed = 0;
     __syncthreads();
-    int y = by*8 + threadIdx.y, x = bx*32 + threadIdx.x;
     int k = (threadIdx.y+1)*stride + threadIdx.x+1;
-    bool inside = y < h && x < w;
     double original = a[k];
+    double* current = a;
+    double* next = b;
     for (int step = 0; step < 8; ++step) {
-        double value = a[k];
+        double value = current[k];
         if (inside && lab[k]) {
             for (int dy = -1; dy <= 1; ++dy)
                 for (int dx = -1; dx <= 1; ++dx) if (dy || dx) {
                     int q = k + dy*stride + dx;
                     if (lab[q] != lab[k]) continue;
-                    if (mode == 0) value = fmax(value, a[q]);
-                    else if (mode == 1) value = fmin(value, a[q]);
+                    if (mode == 0) value = fmax(value, current[q]);
+                    else if (mode == 1) value = fmin(value, current[q]);
                     else {
                         int gy = y+dy, gx = x+dx;
-                        if (mask[gy*w+gx] == mask[y*w+x]) value = fmin(value, a[q]+1.);
+                        if (mask[gy*w+gx] == mask[y*w+x]) value = fmin(value, current[q]+1.);
                     }
                 }
             if (mode == 0) value = fmin(mask[y*w+x], value);
             if (mode == 1) value = fmax(mask[y*w+x], value);
         }
-        b[k] = value;
+        next[k] = value;
         __syncthreads();
-        for (int j = t; j < shared_n; j += 256) a[j] = b[j];
-        __syncthreads();
+        double* swap = current; current = next; next = swap;
     }
     if (inside) {
-        output[y*w+x] = a[k];
-        if (a[k] != original) atomicExch(&changed, 1);
+        output[y*w+x] = current[k];
+        if (current[k] != original) atomicExch(&changed, 1);
     }
     __syncthreads();
     if (!t && changed) {
@@ -184,26 +366,43 @@ extern "C" __global__ void reconstruct(const double* input, double* output,
 
 extern "C" __global__ void choose_peaks(const long long* pixels, const int* parent,
     const int* starts, const int* state, int* winner, int n, int w, int separation) {
-    int i = blockIdx.x*blockDim.x + threadIdx.x;
+    int i = (blockIdx.x*blockDim.x + threadIdx.x)/32, lane = threadIdx.x & 31;
     if (i >= n) return;
-    winner[i] = 0;
+    if (!lane) winner[i] = 0;
     if (state[i]) return;
-    long long p = pixels[i];
-    for (int j = starts[parent[i]]; j < i; ++j) if (!state[j]) {
-        long long q = pixels[j], dy = p/w-q/w, dx = p%w-q%w;
-        if (dy*dy+dx*dx < separation*separation) return;
+    int p = pixels[i], y = p/w, x = p%w;
+    for (int base = starts[parent[i]]; base < i; base += 32) {
+        int j = base+lane;
+        bool nearby = false;
+        if (j < i && !state[j]) {
+            int q = pixels[j];
+            long long dy = y-q/w, dx = x-q%w;
+            nearby = dy*dy+dx*dx < (long long)separation*separation;
+        }
+        if (__any_sync(0xffffffffu, nearby)) return;
     }
-    winner[i] = 1;
+    if (!lane) winner[i] = 1;
 }
 extern "C" __global__ void suppress_peaks(const long long* pixels, const int* parent,
     const int* starts, int* state, const int* winner, int n, int w, int separation) {
-    int i = blockIdx.x*blockDim.x + threadIdx.x;
-    if (i >= n || state[i]) return;
-    if (winner[i]) { state[i] = 1; return; }
-    long long p = pixels[i];
-    for (int j = starts[parent[i]]; j < i; ++j) if (winner[j]) {
-        long long q = pixels[j], dy = p/w-q/w, dx = p%w-q%w;
-        if (dy*dy+dx*dx < separation*separation) { state[i] = -1; return; }
+    int i = (blockIdx.x*blockDim.x + threadIdx.x)/32, lane = threadIdx.x & 31;
+    if (i >= n) return;
+    int previous = __shfl_sync(0xffffffffu, lane ? 0 : state[i], 0);
+    if (previous) return;
+    if (winner[i]) { if (!lane) state[i] = 1; return; }
+    int p = pixels[i], y = p/w, x = p%w;
+    for (int base = starts[parent[i]]; base < i; base += 32) {
+        int j = base+lane;
+        bool nearby = false;
+        if (j < i && winner[j]) {
+            int q = pixels[j];
+            long long dy = y-q/w, dx = x-q%w;
+            nearby = dy*dy+dx*dx < (long long)separation*separation;
+        }
+        if (__any_sync(0xffffffffu, nearby)) {
+            if (!lane) state[i] = -1;
+            return;
+        }
     }
 }
 
@@ -237,9 +436,13 @@ extern "C" __global__ void plateau_paths(const double* height, const double* dis
         }
     if (best != INT_MAX) successor[p]=best;
 }
-extern "C" __global__ void jump(const int* input, int* output, int n) {
-    int p=blockIdx.x*blockDim.x+threadIdx.x;
-    if(p<n) output[p]=input[input[p]];
+extern "C" __global__ void jump(const int* input, int* output,
+                                const long long* active, int n) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i<n) {
+        long long p=active[i];
+        output[p]=input[input[p]];
+    }
 }
 
 // Stable label/raster gathering plus a fixed tree per source avoids unordered

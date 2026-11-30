@@ -27,23 +27,25 @@ def _clipping_kernels(device):
     )
 
 
-def clipped_statistics_device(samples, scratch, keep_buffer, observe, *, timed=nullcontext):
+def clipped_statistics_device(samples, scratch, keep_buffer, observe, *, timed=nullcontext,
+                              median=None):
     """Shared resident median/MAD operation for staged and full-GPU execution.
 
     `observe(center, noise, count)` reads only a scalar status packet. Buffers
     belong to the caller, so bootstrap and refinement reuse the same storage.
     """
     import cupy as cp
+    select = cp.median if median is None else median
     if not samples.size:
         raise ValueError("insufficient background coverage: no source-free observations")
     deviation, clip_mask = _clipping_kernels(cp.cuda.runtime.getDevice())
     passes = 0
     for iteration in range(6):
         with timed():
-            center = cp.median(samples, overwrite_input=True)
+            center = select(samples, overwrite_input=True)
             deviations = scratch[:samples.size]
             deviation(samples, center, deviations)
-            noise = cp.median(deviations, overwrite_input=True)*cp.float64(1.4826)
+            noise = select(deviations, overwrite_input=True)*cp.float64(1.4826)
             keep = keep_buffer[:samples.size]
             # Selection rearranges deviations; form the mask from samples.
             clip_mask(samples, center, noise, keep)

@@ -72,6 +72,27 @@ class Workspace:
     def launch(self, name, size, args):
         self.module.get_function(name)(((size + 255)//256,), (256,), args)
 
+    def _median(self, samples, *, overwrite_input=False):
+        """Select exact middle ranks without a full-image sort or host reads."""
+        cp = self.cp
+        if samples.size <= 4096:
+            return cp.median(samples, overwrite_input=overwrite_input)
+        if not hasattr(self, "median_partial"):
+            self.median_partial = cp.empty((256, 512), cp.uint32)
+            self.median_state = cp.empty(4, cp.uint64)
+            self.median_kernels = (self.module.get_function("median_histogram"),
+                                   self.module.get_function("median_select"))
+        histogram, select = self.median_kernels
+        blocks = min(256, (samples.size+255)//256)
+        n = np.int32(samples.size)
+        result = cp.empty((), cp.float64)
+        for shift in range(56, -1, -8):
+            bit = np.int32(shift)
+            histogram((blocks,), (256,), (samples, self.median_partial, self.median_state, n, bit))
+            select((1,), (1024,), (self.median_partial, self.median_state, result,
+                                  np.int32(blocks), n, bit))
+        return result
+
     def stats(self, samples):
         """Exact global clipped statistics, never chunk-median approximations."""
         cp = self.cp
@@ -87,7 +108,7 @@ class Workspace:
             self.metrics["scalar_d2h_bytes"] += packet.nbytes
             return packet[0], int(packet[1])
         center, noise, _ = clipped_statistics_device(samples, self.statistics_scratch,
-                                                     self.statistics_keep, observe)
+                                                     self.statistics_keep, observe, median=self._median)
         return center, noise
 
     def seeds(self, values, cutoff):
@@ -127,13 +148,19 @@ class Workspace:
 
     def _mesh_medians(self, samples):
         cp = self.cp
-        # Clipping keeps an interval of each sorted row. Select exact MADs
-        # from its two ordered deviation halves without sorting them again.
-        samples = cp.sort(samples, axis=1)
         result = cp.empty(samples.shape[0], cp.float64)
         if result.size:
-            self.module.get_function("clipped_mesh_medians")(
-                (result.size,), (32,), (samples, result, np.int32(samples.shape[1])))
+            width = samples.shape[1]
+            if width <= 4096:
+                padded = 1 << max(0, (width-1).bit_length())
+                self.module.get_function("sort_clipped_mesh_medians")(
+                    (result.size,), (256,), (samples, result, np.int32(width), np.int32(padded)),
+                    shared_mem=padded*8)
+            else:
+                # Larger user-selected meshes retain the unbounded sort path.
+                samples = cp.sort(samples, axis=1)
+                self.module.get_function("clipped_mesh_medians")(
+                    (result.size,), (32,), (samples, result, np.int32(width)))
         return result
 
     def _fit(self, source, box):
@@ -194,11 +221,13 @@ class Workspace:
                     center, noise = self.stats(self.pixels[self.valid].astype(cp.float64))
                     floor = 8*np.finfo(np.float32).eps*cp.max(cp.abs(self.pixels[self.valid].astype(cp.float64)-center))
                     seed = self.seeds(self.pixels, center+cp.maximum(3*noise, floor))
-                yy, xx = cp.mgrid[-8:9, -8:9]
-                footprint = xx*xx+yy*yy <= 64
+                source = cp.empty_like(seed)
+                h, w = self.shape
             for iteration in range(3 if refine else 1):
                 with self.stage("background_source_mask"):
-                    source = self.ndimage.binary_dilation(seed, structure=footprint) & self.valid
+                    self.module.get_function("dilate_disk8")(
+                        ((w+31)//32, (h+7)//8), (32, 8),
+                        (seed, self.valid, source, np.int32(h), np.int32(w)))
                 level, noise, mesh, measured = self._fit(source, box)
                 if not refine or iteration == 2:
                     break
@@ -283,8 +312,8 @@ class Workspace:
             while pixels.size:
                 args = (pixels, parent, starts, state, winner, np.int32(pixels.size),
                         np.int32(self.shape[1]), np.int32(separation))
-                self.launch("choose_peaks", pixels.size, args)
-                self.launch("suppress_peaks", pixels.size, args)
+                self.launch("choose_peaks", pixels.size*32, args)
+                self.launch("suppress_peaks", pixels.size*32, args)
                 if not self.scalar(cp.any(state == 0)):
                     break
             selected = cp.zeros(peaks.size, cp.bool_)
@@ -319,12 +348,17 @@ class Workspace:
                     self.launch("plateau_paths", peaks.size, (height, distance, active_parents,
                                 successor, np.int32(h), np.int32(w)))
                     scratch = cp.empty_like(successor)
+                    active = cp.flatnonzero(multiple)
                     # Descending (height, plateau distance) paths are acyclic.
-                    # Doubling for ceil(log2(N)) steps must reach every root.
-                    for _ in range(max(1, (peaks.size-1).bit_length())):
-                        self.launch("jump", peaks.size, (successor, scratch, np.int32(peaks.size)))
+                    # Each stays within a multi-marker parent, so the number
+                    # of active pixels bounds path length. Inactive scratch
+                    # entries are neither read by jumping nor catalog gathering.
+                    for _ in range(max(1, (active.size-1).bit_length())):
+                        self.launch("jump", active.size,
+                                    (successor, scratch, active, np.int32(active.size)))
                         successor, scratch = scratch, successor
-                    labels = cp.where(multiple, owner.ravel()[successor].reshape(self.shape), single_owner[parents])
+                    labels = single_owner[parents]
+                    labels.ravel()[active] = owner.ravel()[successor[active]]
             else:
                 labels = single_owner[parents]
             with self.stage("deblend_pruning"):

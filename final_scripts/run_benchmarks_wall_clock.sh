@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compare the three production tiers using unprofiled wall-clock time only.
-# Set GPU_WORKERS=1 and GPU_PREFETCH=2 to read two frames ahead on the GPU tier.
+# Set GPU_WORKERS=1 and GPU_PREFETCH=1 to read one frame ahead on the GPU tier.
 set -eo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,6 +14,9 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_TH
 export CUPY_CACHE_DIR="${CUPY_CACHE_DIR:-$PROJECT_DIR/benchmarks/results/local-cuda12/cupy-cache}"
 
 gpu_args=()
+if [[ -n "${CPU_WORKERS:-}" ]]; then
+    gpu_args+=(--cpu-workers "$CPU_WORKERS")
+fi
 if [[ -n "${GPU_WORKERS:-}" ]]; then
     gpu_args+=(--gpu-workers "$GPU_WORKERS")
 fi

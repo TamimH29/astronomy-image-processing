@@ -559,6 +559,12 @@ def main(selected_tier: str | None = None) -> None:
             [nsys, "--version"], check=True, text=True, capture_output=True
         ).stdout.strip()
         print(f"nsys: {nsys_version}")
+        nsys_help = subprocess.run(
+            [nsys, "profile", "--help"], check=True, text=True, capture_output=True
+        ).stdout
+        gpu_metric_flag = ("--gpu-metrics-devices" if "--gpu-metrics-devices=" in nsys_help
+                           else "--gpu-metrics-device")
+        gpu_metric_devices = "cuda-visible" if gpu_metric_flag.endswith("devices") else "all"
         perf = shutil.which("perf")
         print(f"perf: {'available' if perf else 'not found (CPU counters will be empty)'}")
 
@@ -598,8 +604,7 @@ def main(selected_tier: str | None = None) -> None:
         pipeline_command = _pipeline_command(args, workers, pipeline_backend, profile_output)
         report_base = tier_dir / "profile"
         collect_gpu_metrics = pipeline_backend == "gpu"
-        gpu_metric_option = ("--gpu-metrics-devices=cuda-visible" if collect_gpu_metrics
-                             else "--gpu-metrics-devices=none")
+        gpu_metric_option = f"{gpu_metric_flag}={gpu_metric_devices if collect_gpu_metrics else 'none'}"
         profile_command = [
             nsys, "profile", "--trace=cuda,osrt", "--sample=none",
             "--cpuctxsw=process-tree", gpu_metric_option,
@@ -614,13 +619,15 @@ def main(selected_tier: str | None = None) -> None:
             # conflicts with another counter client. Retain the CUDA trace.
             if not collect_gpu_metrics:
                 raise
-            profile_command[profile_command.index(gpu_metric_option)] = "--gpu-metrics-devices=none"
+            profile_command[profile_command.index(gpu_metric_option)] = f"{gpu_metric_flag}=none"
             profile_wall = _run_logged(profile_command, tier_dir / "nsys_profile.log", timed=True)
             gpu_metrics_status = "unavailable; retried without GPU metric sampling"
         report = report_base.with_suffix(".nsys-rep")
         if not report.exists():
             raise RuntimeError(f"Nsight Systems did not create expected report: {report}")
         metrics = _nsys_metrics(nsys, report)
+        if collect_gpu_metrics and not metrics["gpu_kernel_count"]:
+            raise RuntimeError(f"Nsight Systems report contains no CUDA kernel activities: {report}")
         stage_timings = _run_stage_timing(args, tier_dir, pipeline_backend, len(paths))
         summaries.append({
             **timing,
