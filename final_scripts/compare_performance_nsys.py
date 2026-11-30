@@ -312,6 +312,8 @@ def _run_stage_timing(args: argparse.Namespace, tier_dir: Path, pipeline_backend
         "--backend", "cpu", "--pipeline-backend", pipeline_backend,
         "--workers", "1", "--results-dir", str(timing_dir),
         "--kernel-sigma", str(args.kernel_sigma),
+        "--threshold-sigma", str(args.threshold_sigma),
+        "--min-area", str(args.min_area),
     ]
     if args.mask_zero_border:
         command.append("--mask-zero-border")

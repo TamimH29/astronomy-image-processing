@@ -260,6 +260,8 @@ def main():
     ap.add_argument("--tile-sizes", nargs="+", default=["none", "512", "1024"],
                     help='e.g. none 512 1024 ("none" = whole image)')
     ap.add_argument("--kernel-sigma", type=float, default=2.0)
+    ap.add_argument("--threshold-sigma", type=float, default=DetectionParams.threshold_sigma)
+    ap.add_argument("--min-area", type=int, default=DetectionParams.min_area)
     ap.add_argument("--backend", choices=("cpu", "gpu"), default="cpu")
     ap.add_argument("--pipeline-backend", choices=("staged", "gpu"), default="staged")
     ap.add_argument("--cpu-filter", choices=("fft", "separable"), default="fft",
@@ -271,7 +273,8 @@ def main():
     ap.add_argument("--workers", type=int, default=1, help="worker count for the separate FITS-to-sources batch wall time")
     args = ap.parse_args()
 
-    params = DetectionParams(kernel_sigma=args.kernel_sigma, backend=args.backend,
+    params = DetectionParams(kernel_sigma=args.kernel_sigma, threshold_sigma=args.threshold_sigma,
+                             min_area=args.min_area, backend=args.backend,
                              refine_background=not args.no_background_refinement,
                              deblend=not args.no_deblend, pipeline_backend=args.pipeline_backend)
     if args.cpu_filter == "separable":
@@ -287,6 +290,10 @@ def main():
     inputs_dir.mkdir(exist_ok=True)
     saved = dict(pipeline_backend=args.pipeline_backend, filter_backend=args.backend,
                  cpu_filter=args.cpu_filter, repeats=args.repeats, workers=args.workers,
+                 detection_params=dict(kernel_sigma=params.kernel_sigma,
+                                       threshold_sigma=params.threshold_sigma, min_area=params.min_area,
+                                       refine_background=params.refine_background, deblend=params.deblend,
+                                       mask_zero_border=args.mask_zero_border),
                  environment={key: value for key, value in os.environ.items() if key.startswith("ASTRO_")},
                  configurations=[])
 
