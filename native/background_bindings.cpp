@@ -99,7 +99,8 @@ py::object estimate(Pixels pixels, py::ssize_t box, py::ssize_t threads,
 
 py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_t min_area,
                   bool deblend, py::ssize_t separation, double prominence, py::ssize_t threads,
-                  py::object valid_mask, bool profile, py::object peak_image, py::ssize_t centroid_radius) {
+                  py::object valid_mask, bool profile, py::object peak_image, py::ssize_t centroid_radius,
+                  double noise_sigma) {
     image_shape(residual); image_shape(filtered);
     if (filtered.shape(0) != residual.shape(0) || filtered.shape(1) != residual.shape(1))
         throw py::value_error("filtered image must have the residual shape");
@@ -122,7 +123,7 @@ py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_
         computed = astro_cpu::detect(raw, image, valid, h, w, threshold,
                     static_cast<std::size_t>(min_area), deblend, static_cast<std::size_t>(separation),
                     prominence, static_cast<std::size_t>(threads), sharp,
-                    static_cast<std::size_t>(centroid_radius), profile);
+                    static_cast<std::size_t>(centroid_radius), profile, noise_sigma);
     }
     py::list rows;
     for (const auto& row : computed.rows)
@@ -138,6 +139,8 @@ py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_
     timings["total_ms"] = computed.timings.total_ms;
     py::list components;
     double prepare_ms = 0, marker_ms = 0, watershed_ms = 0, pruning_ms = 0;
+    double refinement_ms = 0;
+    std::size_t fit_candidates = 0, fit_accepted = 0;
     for (const auto& component : computed.deblend_components) {
         py::dict detail;
         detail["bbox"] = py::make_tuple(component.x0, component.y0, component.x1, component.y1);
@@ -153,11 +156,17 @@ py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_
         detail["watershed_ms"] = component.watershed_ms;
         detail["pruning_ms"] = component.pruning_ms;
         detail["total_ms"] = component.total_ms;
+        detail["refinement_ms"] = component.refinement_ms;
+        detail["fit_attempted"] = component.fit_attempted;
+        detail["fit_accepted"] = component.fit_accepted;
         components.append(std::move(detail));
         prepare_ms += component.prepare_ms;
         marker_ms += component.marker_ms;
         watershed_ms += component.watershed_ms;
         pruning_ms += component.pruning_ms;
+        refinement_ms += component.refinement_ms;
+        fit_candidates += component.fit_attempted;
+        fit_accepted += component.fit_accepted;
     }
     // Component durations may overlap across workers; deblend_ms remains the
     // elapsed stage time used for pipeline shares and Amdahl calculations.
@@ -165,6 +174,9 @@ py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_
     timings["deblend_markers_ms"] = marker_ms;
     timings["deblend_watershed_ms"] = watershed_ms;
     timings["deblend_pruning_ms"] = pruning_ms;
+    timings["blend_refinement_ms"] = refinement_ms;
+    timings["blend_fit_candidates"] = fit_candidates;
+    timings["blend_fit_accepted"] = fit_accepted;
     py::dict result; result["rows"] = rows; result["labels"] = labels; result["timings"] = timings;
     result["deblend_components"] = components;
     return result;
@@ -172,7 +184,7 @@ py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_
 } // namespace
 
 PYBIND11_MODULE(_background_native, module) {
-    module.attr("API_VERSION") = 2;
+    module.attr("API_VERSION") = 4;
     module.attr("GLOBAL_STATISTICS_API_VERSION") = 1;
     py::register_exception<astro_background::FloatingPointFailure>(module, "FloatingPointFailure", PyExc_FloatingPointError);
     module.def("estimate_background", [](Pixels pixels, py::ssize_t box, py::ssize_t threads, py::object valid, bool refine, py::object statistics) {
@@ -189,5 +201,6 @@ PYBIND11_MODULE(_background_native, module) {
        py::arg("threshold"), py::arg("min_area"), py::arg("deblend"), py::arg("separation"),
        py::arg("prominence"), py::arg("threads") = 1, py::kw_only(),
        py::arg("valid_mask") = py::none(), py::arg("profile") = false,
-       py::arg("peak_image") = py::none(), py::arg("centroid_radius") = 2);
+       py::arg("peak_image") = py::none(), py::arg("centroid_radius") = 2,
+       py::arg("noise_sigma") = 0.);
 }

@@ -55,15 +55,19 @@ def _measure_sources(tile: Tile, filtered: np.ndarray, noise_sigma: float,
     if backend == "python":
         timings = dict(effective_threads=1)
         centroid_peaks = []
+        fitted_centroids = []
         labels = _segmentation.segment(filtered, valid, threshold, int(params.min_area),
                                        bool(params.deblend), int(params.deblend_min_separation),
                                        prominence, timings if profile else None,
-                                       peak_image=peak_image, centroid_peaks=centroid_peaks)
+                                       peak_image=peak_image, centroid_peaks=centroid_peaks,
+                                       residual=tile.data, noise_sigma=noise_sigma,
+                                       fitted_centroids=fitted_centroids)
         measuring = perf_counter()
         # Approved point-location refinement: only split components use a local
         # peak-centered centroid. Flux, area, and boxes still use the full basin.
         rows = _segmentation.measure(tile.data, labels, centroid_peaks,
-                                     radius=max(2, math.ceil(params.kernel_sigma)))
+                                     radius=max(2, math.ceil(params.kernel_sigma)),
+                                     fitted_centroids=fitted_centroids)
         timings["measurement_ms"] = (perf_counter() - measuring) * 1000
     elif backend == "cpp":
         threads = background._native_threads("DETECTION")
@@ -72,7 +76,8 @@ def _measure_sources(tile: Tile, filtered: np.ndarray, noise_sigma: float,
                                        bool(params.deblend), int(params.deblend_min_separation),
                                        prominence, threads, valid_mask=valid, profile=profile,
                                        peak_image=peak_image,
-                                       centroid_radius=max(2, math.ceil(params.kernel_sigma)))
+                                       centroid_radius=max(2, math.ceil(params.kernel_sigma)),
+                                       noise_sigma=noise_sigma)
         if profile:
             rows, labels, timings = result["rows"], result["labels"], result["timings"]
         else:

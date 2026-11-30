@@ -1,4 +1,5 @@
 #include "image_ops.hpp"
+#include "blend_fit.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -120,7 +121,42 @@ struct Group {
     std::vector<std::int32_t> labels;
     std::vector<Measurement> rows;
     std::vector<std::size_t> peaks;
+    bool refined = false;
+    bool fit_attempted = false;
+    double centers[4]{};
 };
+
+bool refine_group(const Component& parent, Group& group, const float* residual,
+                  const bool* valid, const Mask& selected, std::size_t h, std::size_t w,
+                  double noise, std::size_t separation, std::size_t min_area) {
+    if(noise<=0 || parent.pixels.size()<2*min_area || parent.x0<2 || parent.y0<2 ||
+       parent.x1+2>=w || parent.y1+2>=h || group.w+4>16 || group.h+4>16) return false;
+    BlendStamp stamp{};stamp.x0=static_cast<int>(parent.x0)-2;stamp.y0=static_cast<int>(parent.y0)-2;
+    stamp.width=static_cast<int>(group.w)+4;stamp.height=static_cast<int>(group.h)+4;stamp.noise=noise;
+    for(auto p:parent.pixels) stamp.own[(p/w-stamp.y0)*stamp.width+p%w-stamp.x0]=1;
+    int observed=0;
+    for(int q=0;q<stamp.width*stamp.height;++q) {
+        auto p=(stamp.y0+q/stamp.width)*w+stamp.x0+q%stamp.width;
+        bool usable=!valid||valid[p];observed+=usable;
+        stamp.value[q]=residual[p];stamp.use[q]=usable&&(!selected[p]||stamp.own[q]);
+    }
+    if(observed*10<stamp.width*stamp.height*9) return false;
+    BlendFit single{},pair{};BlendProposal proposal{};
+    if(!blend_seed(stamp,single)) return false;
+    group.fit_attempted = true;
+    if(!blend_fit_cpu(stamp,single)||
+       !blend_second(stamp,single,static_cast<int>(separation),pair)||!blend_fit_cpu(stamp,pair)||
+       !blend_proposal(stamp,single,pair,static_cast<int>(separation),static_cast<int>(min_area),proposal))return false;
+    group.labels.assign(group.h*group.w,0);group.children=2;group.refined=true;
+    for(auto p:parent.pixels) {
+        double signals[2];double x=p%w,y=p/w;
+        for(int c=0;c<2;++c) {const double* m=proposal.component+c*4;double dx=x-m[1],dy=y-m[2];signals[c]=m[0]*std::exp(-(dx*dx+dy*dy)/(2*m[3]*m[3]));}
+        group.labels[(p/w-parent.y0)*group.w+p%w-parent.x0]=1+(signals[1]>signals[0]);
+    }
+    for(int c=0;c<2;++c) {const auto* m=proposal.component+c*4;group.centers[c*2]=m[1];group.centers[c*2+1]=m[2];
+        auto q=proposal.marker[c];group.peaks.push_back((q/stamp.width+stamp.y0-parent.y0)*group.w+q%stamp.width+stamp.x0-parent.x0);}
+    return true;
+}
 } // namespace
 
 std::vector<Component> components(const Mask& selected, std::size_t h, std::size_t w) {
@@ -183,7 +219,8 @@ DetectionResult detect(const float* residual, const float* filtered, const bool*
                        std::size_t h, std::size_t w, double threshold,
                        std::size_t min_area, bool deblend, std::size_t separation,
                        double prominence, std::size_t threads,
-                       const float* peak_image, std::size_t centroid_radius, bool profile) {
+                       const float* peak_image, std::size_t centroid_radius, bool profile,
+                       double noise_sigma) {
     const auto started = Clock::now();
     if (!h || !w || !threads || !min_area || !separation || !centroid_radius || !std::isfinite(threshold) || threshold < 0 ||
             !std::isfinite(prominence) || prominence <= 0 || h > std::numeric_limits<std::size_t>::max() / w)
@@ -230,7 +267,18 @@ DetectionResult detect(const float* residual, const float* filtered, const bool*
                 detail->marker_ms = ms(marker_start);
                 detail->markers = seeds.size();
             }
-            if (seeds.size() <= 1) {
+            const auto refinement_start = detail ? Clock::now() : Clock::time_point{};
+            const bool refined = deblend && seeds.size() == 1 &&
+                refine_group(parent,group,residual,valid,selected,h,w,noise_sigma,separation,min_area);
+            if (detail) {
+                detail->refinement_ms = ms(refinement_start);
+                detail->fit_attempted = group.fit_attempted;
+                detail->fit_accepted = refined;
+            }
+            if (refined) {
+                // Confirmed models partition observed pixels; amplitudes are
+                // used for ownership only, never as catalog brightness.
+            } else if (seeds.size() <= 1) {
                 group.labels.assign(region.begin(), region.end()); group.children = 1;
             } else for (;;) {
                 const auto flood_start = detail ? Clock::now() : Clock::time_point{};
@@ -292,6 +340,7 @@ DetectionResult detect(const float* residual, const float* filtered, const bool*
                 if (!sum.count) throw std::logic_error("source marker must own its centroid window");
                 row.x = sum.weight > 0 ? sum.x / sum.weight : sum.gx / sum.count;
                 row.y = sum.weight > 0 ? sum.y / sum.weight : sum.gy / sum.count;
+                if(group.refined){row.x=group.centers[j*2];row.y=group.centers[j*2+1];}
             }
         }
     });

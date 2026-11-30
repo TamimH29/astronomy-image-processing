@@ -21,7 +21,8 @@ from .interfaces import ImageData, Source
 def _kernels(device):
     import cupy as cp
     source = Path(__file__).resolve().parents[1] / "native" / "pipeline_gpu.cu"
-    return cp.RawModule(code=source.read_text(), options=("--std=c++20", "--fmad=false"))
+    header = source.with_name("blend_fit.hpp").read_text()
+    return cp.RawModule(code=header+"\n"+source.read_text(), options=("--std=c++20", "--fmad=false"))
 
 
 class Workspace:
@@ -72,6 +73,27 @@ class Workspace:
     def launch(self, name, size, args):
         self.module.get_function(name)(((size + 255)//256,), (256,), args)
 
+    def _median(self, samples, *, overwrite_input=False):
+        """Select exact middle ranks without a full-image sort or host reads."""
+        cp = self.cp
+        if samples.size <= 4096:
+            return cp.median(samples, overwrite_input=overwrite_input)
+        if not hasattr(self, "median_partial"):
+            self.median_partial = cp.empty((256, 512), cp.uint32)
+            self.median_state = cp.empty(4, cp.uint64)
+            self.median_kernels = (self.module.get_function("median_histogram"),
+                                   self.module.get_function("median_select"))
+        histogram, select = self.median_kernels
+        blocks = min(256, (samples.size+255)//256)
+        n = np.int32(samples.size)
+        result = cp.empty((), cp.float64)
+        for shift in range(56, -1, -8):
+            bit = np.int32(shift)
+            histogram((blocks,), (256,), (samples, self.median_partial, self.median_state, n, bit))
+            select((1,), (1024,), (self.median_partial, self.median_state, result,
+                                  np.int32(blocks), n, bit))
+        return result
+
     def stats(self, samples):
         """Exact global clipped statistics, never chunk-median approximations."""
         cp = self.cp
@@ -87,7 +109,7 @@ class Workspace:
             self.metrics["scalar_d2h_bytes"] += packet.nbytes
             return packet[0], int(packet[1])
         center, noise, _ = clipped_statistics_device(samples, self.statistics_scratch,
-                                                     self.statistics_keep, observe)
+                                                     self.statistics_keep, observe, median=self._median)
         return center, noise
 
     def seeds(self, values, cutoff):
@@ -127,13 +149,19 @@ class Workspace:
 
     def _mesh_medians(self, samples):
         cp = self.cp
-        # Clipping keeps an interval of each sorted row. Select exact MADs
-        # from its two ordered deviation halves without sorting them again.
-        samples = cp.sort(samples, axis=1)
         result = cp.empty(samples.shape[0], cp.float64)
         if result.size:
-            self.module.get_function("clipped_mesh_medians")(
-                (result.size,), (32,), (samples, result, np.int32(samples.shape[1])))
+            width = samples.shape[1]
+            if width <= 4096:
+                padded = 1 << max(0, (width-1).bit_length())
+                self.module.get_function("sort_clipped_mesh_medians")(
+                    (result.size,), (256,), (samples, result, np.int32(width), np.int32(padded)),
+                    shared_mem=padded*8)
+            else:
+                # Larger user-selected meshes retain the unbounded sort path.
+                samples = cp.sort(samples, axis=1)
+                self.module.get_function("clipped_mesh_medians")(
+                    (result.size,), (32,), (samples, result, np.int32(width)))
         return result
 
     def _fit(self, source, box):
@@ -194,11 +222,13 @@ class Workspace:
                     center, noise = self.stats(self.pixels[self.valid].astype(cp.float64))
                     floor = 8*np.finfo(np.float32).eps*cp.max(cp.abs(self.pixels[self.valid].astype(cp.float64)-center))
                     seed = self.seeds(self.pixels, center+cp.maximum(3*noise, floor))
-                yy, xx = cp.mgrid[-8:9, -8:9]
-                footprint = xx*xx+yy*yy <= 64
+                source = cp.empty_like(seed)
+                h, w = self.shape
             for iteration in range(3 if refine else 1):
                 with self.stage("background_source_mask"):
-                    source = self.ndimage.binary_dilation(seed, structure=footprint) & self.valid
+                    self.module.get_function("dilate_disk8")(
+                        ((w+31)//32, (h+7)//8), (32, 8),
+                        (seed, self.valid, source, np.int32(h), np.int32(w)))
                 level, noise, mesh, measured = self._fit(source, box)
                 if not refine or iteration == 2:
                     break
@@ -283,8 +313,8 @@ class Workspace:
             while pixels.size:
                 args = (pixels, parent, starts, state, winner, np.int32(pixels.size),
                         np.int32(self.shape[1]), np.int32(separation))
-                self.launch("choose_peaks", pixels.size, args)
-                self.launch("suppress_peaks", pixels.size, args)
+                self.launch("choose_peaks", pixels.size*32, args)
+                self.launch("suppress_peaks", pixels.size*32, args)
                 if not self.scalar(cp.any(state == 0)):
                     break
             selected = cp.zeros(peaks.size, cp.bool_)
@@ -319,12 +349,17 @@ class Workspace:
                     self.launch("plateau_paths", peaks.size, (height, distance, active_parents,
                                 successor, np.int32(h), np.int32(w)))
                     scratch = cp.empty_like(successor)
+                    active = cp.flatnonzero(multiple)
                     # Descending (height, plateau distance) paths are acyclic.
-                    # Doubling for ceil(log2(N)) steps must reach every root.
-                    for _ in range(max(1, (peaks.size-1).bit_length())):
-                        self.launch("jump", peaks.size, (successor, scratch, np.int32(peaks.size)))
+                    # Each stays within a multi-marker parent, so the number
+                    # of active pixels bounds path length. Inactive scratch
+                    # entries are neither read by jumping nor catalog gathering.
+                    for _ in range(max(1, (active.size-1).bit_length())):
+                        self.launch("jump", active.size,
+                                    (successor, scratch, active, np.int32(active.size)))
                         successor, scratch = scratch, successor
-                    labels = cp.where(multiple, owner.ravel()[successor].reshape(self.shape), single_owner[parents])
+                    labels = single_owner[parents]
+                    labels.ravel()[active] = owner.ravel()[successor[active]]
             else:
                 labels = single_owner[parents]
             with self.stage("deblend_pruning"):
@@ -341,6 +376,29 @@ class Workspace:
                 markers[fallback] = True
                 markers = markers.reshape(self.shape)
 
+    def refine_pairs(self, residual, raw_parents, parents, count, sizes, markers, noise, params):
+        cp = self.cp
+        if not count:
+            return None
+        h, w = self.shape
+        boxes = cp.empty((count+1, 4), cp.int32)
+        self.launch("init_blend_boxes", count+1, (boxes, np.int32(count), np.int32(h), np.int32(w)))
+        self.launch("blend_boxes", parents.size, (parents, boxes, np.int32(parents.size), np.int32(w)))
+        points = cp.flatnonzero(markers)
+        marker_counts = cp.bincount(parents.ravel()[points], minlength=count+1)
+        status = cp.zeros(count+1, cp.int8)
+        models = cp.empty((count+1, 8), cp.float64)
+        peaks = cp.empty((count+1, 2), cp.int32)
+        self.module.get_function("refine_pairs")((count,), (256,),
+            (residual, self.valid, raw_parents, boxes, sizes, marker_counts, noise,
+             status, models, peaks, np.int32(h), np.int32(w), np.int32(params.min_area),
+             np.int32(params.deblend_min_separation)))
+        accepted = cp.flatnonzero(status == 1)
+        if self.profile:
+            self.metrics["blend_fit_candidates"] = int(self.scalar(cp.count_nonzero(status)))
+            self.metrics["blend_fit_accepted"] = int(accepted.size)
+        return status, models, peaks, accepted
+
     def measure(self, residual, filtered, noise, params, peak_image=None):
         cp = self.cp
         with self.stage("detect"):
@@ -348,12 +406,12 @@ class Workspace:
             threshold = cp.where(noise == 0, floor, params.threshold_sigma*noise)
             prominence = cp.maximum(cp.maximum(params.deblend_prominence_sigma*noise, floor), np.finfo(np.float32).tiny)
             with self.stage("label"):
-                parents, count = self.ndimage.label(self.valid & (filtered.astype(cp.float64) > threshold),
+                raw_parents, count = self.ndimage.label(self.valid & (filtered.astype(cp.float64) > threshold),
                                                     structure=cp.ones((3, 3), cp.uint8))
-                sizes = cp.bincount(parents.ravel(), minlength=count+1)
+                sizes = cp.bincount(raw_parents.ravel(), minlength=count+1)
                 keep = sizes >= params.min_area
                 keep[0] = False
-                parents = cp.where(keep[parents], parents, cp.int32(0))
+                parents = cp.where(keep[raw_parents], raw_parents, cp.int32(0))
             peaks = filtered if peak_image is None else peak_image
             with self.stage("deblend"):
                 if params.deblend:
@@ -363,7 +421,25 @@ class Workspace:
                     markers = cp.zeros(peaks.size+1, cp.bool_)
                     markers[strongest[1:]] = True
                     markers = markers[:-1].reshape(self.shape)
+                refinement = None
+                if params.deblend:
+                    with self.stage("blend_refinement"):
+                        refinement = self.refine_pairs(residual, raw_parents, parents, count, sizes, markers, noise, params)
                 labels, points, split = self.watershed(peaks, parents, count, markers, params.min_area)
+                first = None
+                if refinement is not None:
+                    status, models, fitted_peaks, accepted = refinement
+                    if accepted.size:
+                        first = cp.zeros(count+1, cp.int32)
+                        cp.maximum.at(first, parents.ravel()[points], cp.arange(1, points.size+1, dtype=cp.int32))
+                        second = cp.zeros_like(first)
+                        second[accepted] = cp.arange(points.size+1, points.size+accepted.size+1, dtype=cp.int32)
+                        self.launch("apply_blend_labels", parents.size, (labels, parents, status, models, first, second,
+                                    np.int32(parents.size), np.int32(self.shape[1])))
+                        parent_ids = parents.ravel()[points]
+                        points = cp.concatenate((cp.where(status[parent_ids] == 1, fitted_peaks[parent_ids, 0], points),
+                                                 fitted_peaks[accepted, 1].astype(cp.int64)))
+                        split = cp.concatenate((split, cp.zeros(accepted.size, cp.bool_)))
             with self.stage("measurement"):
                 pixels = cp.flatnonzero(labels)
                 order = cp.argsort(labels.ravel()[pixels])
@@ -374,6 +450,9 @@ class Workspace:
                     self.module.get_function("measure")((points.size,), (256,),
                         (residual, pixels, starts, points, split, rows, np.int32(self.shape[1]),
                          np.int32(max(2, math.ceil(params.kernel_sigma)))))
+                    if first is not None:
+                        self.launch("apply_blend_centers", points.size,
+                                    (rows, points, parents, status, models, first, np.int32(points.size)))
             self.labels = labels
             with self.stage("gpu_d2h"):
                 result = rows.get()

@@ -23,7 +23,7 @@ def default_backend(monkeypatch):
 def native():
     module = pytest.importorskip("astro_pipeline._background_native",
                                 reason="native background extension is not built")
-    assert getattr(module, "API_VERSION", 0) == 2, "rebuild the stale native CPU extension"
+    assert getattr(module, "API_VERSION", 0) == 4, "rebuild the stale native CPU extension"
     return module
 
 
@@ -132,7 +132,7 @@ def test_cpp_dispatch_defaults_to_one_thread_per_process(monkeypatch):
     def estimate(data, box, threads, **kwargs):
         calls.append((box, threads))
         return np.zeros_like(data), 0.0
-    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=2, estimate_background=estimate))
+    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=4, estimate_background=estimate))
     monkeypatch.setenv("ASTRO_BACKGROUND_BACKEND", "cpp")
     background.estimate_background(np.ones((9, 13), np.float32))
     assert calls == [(64, 1)]
@@ -155,7 +155,7 @@ def test_cpp_dispatch_respects_process_cpu_affinity(monkeypatch):
     def estimate(data, box, threads, **kwargs):
         calls.append(threads)
         return np.zeros_like(data), 0.0
-    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=2, estimate_background=estimate))
+    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=4, estimate_background=estimate))
     monkeypatch.setattr(background.os, "sched_getaffinity", lambda pid: {0, 1})
     monkeypatch.setenv("ASTRO_BACKGROUND_BACKEND", "cpp")
     monkeypatch.setenv("ASTRO_BACKGROUND_THREADS", "100000000000000000000")
@@ -347,8 +347,9 @@ def test_known_sky_with_real_mosaic_coverage(accuracy_backend):
 @pytest.mark.parametrize("filename,required", [("Vcomb.fits", 20), ("green.fits", 19),
                                                ("255wmos.fits", 20), ("555wmos.fits", 20)])
 @pytest.mark.parametrize("filter_backend", ["cpu", "gpu"])
+@pytest.mark.parametrize("improved", [False, True], ids=["legacy", "refined"])
 def test_real_fits_injected_star_recovery(request, monkeypatch, filename, required,
-                                         background_backend, detector_backend, filter_backend):
+                                         background_backend, detector_backend, filter_backend, improved):
     """Frozen additions: the five diagnosed mosaic failures must all recover.
 
     The peak ratio is based on neighboring-pixel differences, not calibrated
@@ -378,6 +379,8 @@ def test_real_fits_injected_star_recovery(request, monkeypatch, filename, requir
         pixels[iy-6:iy+7, ix-6:ix+7] += model.astype(np.float32)
     sources = detection.process_image(ImageData(image.image_id, pixels, image.header, image.valid_mask),
                                       DetectionParams(backend=filter_backend,
+                                          kernel_sigma=1 if improved else 2,
+                                          threshold_sigma=2 if improved else 3,
                                           pipeline_backend="gpu" if background_backend == "resident" else "staged"), 256)
     measured = np.array([[source.x_centroid, source.y_centroid] for source in sources])
     expected = np.array([[source["x"], source["y"]] for source in truth])
@@ -385,11 +388,11 @@ def test_real_fits_injected_star_recovery(request, monkeypatch, filename, requir
     ii, jj = linear_sum_assignment(np.where(distances <= 3, distances, 1e6))
     strong = [(i, j) for i, j in zip(ii, jj)
               if distances[i, j] <= 3 and truth[j]["peak_local_noise_units"] == 20]
-    assert len(strong) >= required, (filename, len(strong))
+    assert len(strong) >= (20 if improved else required), (filename, len(strong))
     assert float(np.median([distances[i, j] for i, j in strong])) < 0.5
     assert float(np.median([abs(sources[i].flux - truth[j]["flux"]) / truth[j]["flux"]
                             for i, j in strong])) < 0.4
-    if filename == "green.fits":
+    if filename == "green.fits" and not improved:
         # This remaining addition has fewer than min_area pixels above the
         # unchanged global cutoff. Its neighbor-difference peak ratio is not
         # the significance used by the detector; it is not a deblending miss.

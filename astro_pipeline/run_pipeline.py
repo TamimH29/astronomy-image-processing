@@ -36,8 +36,8 @@ def main(argv=None) -> None:
     ap.add_argument("--backend", choices=["cpu", "gpu"], default="cpu")
     ap.add_argument("--pipeline-backend", choices=["staged", "gpu"], default="staged",
                     help="gpu runs all numerical stages on device; --backend and stage environment selectors apply to staged mode")
-    ap.add_argument("--kernel-sigma", type=float, default=2.0)
-    ap.add_argument("--threshold-sigma", type=float, default=3.0)
+    ap.add_argument("--kernel-sigma", type=float, default=1.0)
+    ap.add_argument("--threshold-sigma", type=float, default=2.0)
     ap.add_argument("--min-area", type=int, default=5)
     ap.add_argument("--mask-zero-border", action="store_true", help="declare border-connected zeros to be missing coverage")
     ap.add_argument("--no-background-refinement", action="store_true", help="disable iterative source exclusion for comparisons")

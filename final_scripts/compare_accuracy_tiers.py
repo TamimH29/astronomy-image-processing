@@ -315,8 +315,8 @@ def main() -> None:
     parser.add_argument("--match-radius", type=float, default=3.0)
     parser.add_argument("--relative-floor", type=float, default=1e-6,
                         help="denominator floor for per-pixel relative errors")
-    parser.add_argument("--kernel-sigma", type=float, default=2.0)
-    parser.add_argument("--threshold-sigma", type=float, default=3.0)
+    parser.add_argument("--kernel-sigma", type=float, default=1.0)
+    parser.add_argument("--threshold-sigma", type=float, default=2.0)
     parser.add_argument("--min-area", type=int, default=5)
     parser.add_argument("--mask-zero-border", action="store_true")
     parser.add_argument("--no-background-refinement", action="store_true")

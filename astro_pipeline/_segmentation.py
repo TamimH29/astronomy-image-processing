@@ -101,7 +101,8 @@ def _watershed(image, region, markers):
 
 
 def segment(filtered, valid, threshold, min_area, deblend, separation, prominence,
-            timings=None, *, peak_image=None, centroid_peaks=None):
+            timings=None, *, peak_image=None, centroid_peaks=None, residual=None,
+            noise_sigma=0., fitted_centroids=None):
     started = perf_counter()
     parents, count = label(valid & (filtered.astype(np.float64) > threshold), structure=CONNECTIVITY)
     sizes = np.bincount(parents.ravel(), minlength=count + 1)
@@ -109,6 +110,7 @@ def segment(filtered, valid, threshold, min_area, deblend, separation, prominenc
     next_label = 0
     if timings is not None:
         timings["label_ms"] = (perf_counter() - started) * 1000
+        timings.update(blend_refinement_ms=0., blend_fit_candidates=0, blend_fit_accepted=0)
     started = perf_counter()
     for parent, window in enumerate(find_objects(parents), 1):
         if window is None or sizes[parent] < min_area:
@@ -116,7 +118,22 @@ def segment(filtered, valid, threshold, min_area, deblend, separation, prominenc
         region = parents[window] == parent
         image = (filtered if peak_image is None else peak_image)[window]
         markers = _markers(image, region, prominence, separation) if deblend else []
-        if len(markers) <= 1:
+        proposal = None
+        original = markers
+        if deblend and len(markers) == 1:
+            from ._blend import propose
+            refining = perf_counter() if timings is not None else 0
+            proposal = propose(residual, valid, parents, parent, window, noise_sigma, separation, timings)
+            if timings is not None:
+                timings["blend_refinement_ms"] += (perf_counter()-refining)*1000
+            if proposal is not None:
+                markers = proposal[0]
+        if proposal is not None:
+            yy, xx = np.indices(region.shape)
+            signals = [a*np.exp(-((xx+window[1].start-x)**2+(yy+window[0].start-y)**2)/(2*s*s))
+                       for a, x, y, s in proposal[2]]
+            children = np.where(region, 1+(signals[1] > signals[0]), 0).astype(np.int32)
+        elif len(markers) <= 1:
             children = region.astype(np.int32)
         else:
             while True:
@@ -131,6 +148,16 @@ def segment(filtered, valid, threshold, min_area, deblend, separation, prominenc
                 if len(markers) == 1:
                     children = region.astype(np.int32)
                     break
+        if proposal is not None:
+            good = len(markers) == 2 and int(children.max()) == 2
+            for child, (x, y) in enumerate(proposal[1], 1):
+                yy, xx = np.nonzero(children == child)
+                good = good and xx.size >= min_area and (xx.min()+window[1].start <= x <= xx.max()+window[1].start
+                    and yy.min()+window[0].start <= y <= yy.max()+window[0].start)
+            if not good:
+                markers, children, proposal = original, region.astype(np.int32), None
+            elif timings is not None:
+                timings["blend_fit_accepted"] += 1
         target = result[window]
         positive = children > 0
         target[positive] = children[positive] + next_label
@@ -138,13 +165,16 @@ def segment(filtered, valid, threshold, min_area, deblend, separation, prominenc
             sy, sx = window
             centroid_peaks.extend([(sy.start + p // image.shape[1], sx.start + p % image.shape[1])
                                    for p in markers] if int(children.max()) > 1 else [None])
+        if fitted_centroids is not None:
+            fitted_centroids.extend(proposal[1].tolist() if proposal is not None
+                                    else [None]*int(children.max()))
         next_label += int(children.max())
     if timings is not None:
         timings["deblend_ms"] = (perf_counter() - started) * 1000
     return result
 
 
-def measure(residual, labels, centroid_peaks=None, radius=2):
+def measure(residual, labels, centroid_peaks=None, radius=2, fitted_centroids=None):
     rows = []
     for component, window in enumerate(find_objects(labels), 1):
         if window is None:
@@ -165,6 +195,8 @@ def measure(residual, labels, centroid_peaks=None, radius=2):
             cy = float(np.sum(cyy * weights, dtype=np.float64) / total)
         else:
             cx, cy = float(cxx.mean()), float(cyy.mean())
+        if fitted_centroids is not None and fitted_centroids[component-1] is not None:
+            cx, cy = fitted_centroids[component-1]
         rows.append((cx, cy, sx.start, sy.start, sx.stop - 1, sy.stop - 1,
                      len(values), float(values.sum(dtype=np.float64))))
     return rows

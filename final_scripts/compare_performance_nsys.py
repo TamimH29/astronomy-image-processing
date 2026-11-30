@@ -312,6 +312,8 @@ def _run_stage_timing(args: argparse.Namespace, tier_dir: Path, pipeline_backend
         "--backend", "cpu", "--pipeline-backend", pipeline_backend,
         "--workers", "1", "--results-dir", str(timing_dir),
         "--kernel-sigma", str(args.kernel_sigma),
+        "--threshold-sigma", str(args.threshold_sigma),
+        "--min-area", str(args.min_area),
     ]
     if args.mask_zero_border:
         command.append("--mask-zero-border")
@@ -495,8 +497,8 @@ def main(selected_tier: str | None = None) -> None:
     parser.add_argument("--tile-size", type=int, default=None)
     parser.add_argument("--repeats", type=int, default=5,
                         help="unprofiled repetitions per tier; report median wall time")
-    parser.add_argument("--kernel-sigma", type=float, default=2.0)
-    parser.add_argument("--threshold-sigma", type=float, default=3.0)
+    parser.add_argument("--kernel-sigma", type=float, default=1.0)
+    parser.add_argument("--threshold-sigma", type=float, default=2.0)
     parser.add_argument("--min-area", type=int, default=5)
     parser.add_argument("--mask-zero-border", action="store_true")
     parser.add_argument("--no-background-refinement", action="store_true")
@@ -559,6 +561,12 @@ def main(selected_tier: str | None = None) -> None:
             [nsys, "--version"], check=True, text=True, capture_output=True
         ).stdout.strip()
         print(f"nsys: {nsys_version}")
+        nsys_help = subprocess.run(
+            [nsys, "profile", "--help"], check=True, text=True, capture_output=True
+        ).stdout
+        gpu_metric_flag = ("--gpu-metrics-devices" if "--gpu-metrics-devices=" in nsys_help
+                           else "--gpu-metrics-device")
+        gpu_metric_devices = "cuda-visible" if gpu_metric_flag.endswith("devices") else "all"
         perf = shutil.which("perf")
         print(f"perf: {'available' if perf else 'not found (CPU counters will be empty)'}")
 
@@ -598,8 +606,7 @@ def main(selected_tier: str | None = None) -> None:
         pipeline_command = _pipeline_command(args, workers, pipeline_backend, profile_output)
         report_base = tier_dir / "profile"
         collect_gpu_metrics = pipeline_backend == "gpu"
-        gpu_metric_option = ("--gpu-metrics-devices=cuda-visible" if collect_gpu_metrics
-                             else "--gpu-metrics-devices=none")
+        gpu_metric_option = f"{gpu_metric_flag}={gpu_metric_devices if collect_gpu_metrics else 'none'}"
         profile_command = [
             nsys, "profile", "--trace=cuda,osrt", "--sample=none",
             "--cpuctxsw=process-tree", gpu_metric_option,
@@ -614,13 +621,15 @@ def main(selected_tier: str | None = None) -> None:
             # conflicts with another counter client. Retain the CUDA trace.
             if not collect_gpu_metrics:
                 raise
-            profile_command[profile_command.index(gpu_metric_option)] = "--gpu-metrics-devices=none"
+            profile_command[profile_command.index(gpu_metric_option)] = f"{gpu_metric_flag}=none"
             profile_wall = _run_logged(profile_command, tier_dir / "nsys_profile.log", timed=True)
             gpu_metrics_status = "unavailable; retried without GPU metric sampling"
         report = report_base.with_suffix(".nsys-rep")
         if not report.exists():
             raise RuntimeError(f"Nsight Systems did not create expected report: {report}")
         metrics = _nsys_metrics(nsys, report)
+        if collect_gpu_metrics and not metrics["gpu_kernel_count"]:
+            raise RuntimeError(f"Nsight Systems report contains no CUDA kernel activities: {report}")
         stage_timings = _run_stage_timing(args, tier_dir, pipeline_backend, len(paths))
         summaries.append({
             **timing,
@@ -639,6 +648,11 @@ def main(selected_tier: str | None = None) -> None:
         writer.writerows(summaries)
 
     comparison = {
+        "detection_params": {
+            "kernel_sigma": args.kernel_sigma, "threshold_sigma": args.threshold_sigma,
+            "min_area": args.min_area,
+            "refine_background": not args.no_background_refinement, "deblend": not args.no_deblend,
+        },
         "tier_results": {row["tier"]: {
             "median_wall_s": row["median_wall_s"],
             "workers_requested": row["workers_requested"],

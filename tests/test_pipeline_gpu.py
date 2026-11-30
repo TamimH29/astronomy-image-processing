@@ -24,7 +24,7 @@ def gpu():
         pytest.skip("CUDA device required")
 
 
-@pytest.mark.parametrize("width", [1, 2, 17, 64, 4096])
+@pytest.mark.parametrize("width", [1, 2, 17, 64, 4095, 4096, 4097])
 def test_mesh_clipping_exact_medians_and_padding(width):
     rng = np.random.default_rng(379)
     rows = rng.normal(100, 2, (41, width))
@@ -43,6 +43,49 @@ def test_mesh_clipping_exact_medians_and_padding(width):
     work = Workspace(np.zeros((1, 1), np.float32), np.ones((1, 1), bool))
     actual = work._mesh_medians(work.cp.asarray(rows)).get()
     np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize("count", [8192, 8193])
+@pytest.mark.parametrize("scene", ["ties", "clipped", "gradient"])
+def test_global_clipping_exact_middle_ranks_and_noise(count, scene):
+    if scene == "ties":
+        values = np.where(np.arange(count) < count//2, -2., 3.)
+    elif scene == "clipped":
+        values = np.random.default_rng(379).normal(100, 2, count)
+        values[::97] = 1e12
+        values[::131] = -1e12
+    else:
+        values = np.linspace(-1e-8, 1e-8, count)
+    expected = background._clipped_stats(values)
+    shape = (1, count)
+    work = Workspace(np.zeros(shape, np.float32), np.ones(shape, bool))
+    center, noise = work.stats(work.cp.asarray(values))
+    np.testing.assert_array_equal([center.item(), noise.item()], expected)
+
+
+def test_source_exclusion_preserves_disk_geometry_and_missing_observations():
+    # Known five-pixel sources cross image and tile boundaries. The exclusion
+    # must be exactly eight pixels from their observed footprints, including
+    # diagonal distances; unobserved bright fillers must never become sources.
+    shape = (193, 257)
+    yy, xx = np.indices(shape)
+    seed = np.zeros(shape, bool)
+    for x, y in ((1, 1), (31, 8), (128, 64), (255, 191)):
+        seed[y, x] = seed[y-1, x] = seed[y+1, x] = True
+        seed[y, x-1] = seed[y, x+1] = True
+    valid = np.ones(shape, bool)
+    valid[68:70, 132:134] = False
+    data = np.where(seed, 1000, 100).astype(np.float32)
+    data[~valid] = 1e6
+    expected = np.zeros(shape, bool)
+    for y, x in np.argwhere(seed):
+        expected |= (yy-y)**2+(xx-x)**2 <= 64
+    expected &= valid
+    work = Workspace(data, valid)
+    level, noise = work.background()
+    np.testing.assert_array_equal(work.source_mask.get(), expected)
+    np.testing.assert_array_equal(level.get(), np.where(valid, 100, 0))
+    assert noise.item() == 0
 
 
 @pytest.mark.parametrize("mode", [0, 1, 2])
@@ -215,13 +258,14 @@ def test_medium_sources_against_injected_truth():
     assert np.median(flux_errors) < .15
 
 
-@pytest.mark.parametrize("separation,expected", [(2, 1), (8, 2), (12, 2)])
-def test_resolved_unresolved_stars_and_conserved_measurements(separation, expected):
+@pytest.mark.parametrize("separation,min_separation,expected", [(2, 3, 1), (8, 3, 2), (12, 3, 2), (8, 9, 1)])
+def test_resolved_unresolved_stars_and_conserved_measurements(separation, min_separation, expected):
     yy, xx = np.mgrid[:96, :96]
     residual = (40*np.exp(-((xx-42)**2+(yy-48)**2)/4.5)
                 +40*np.exp(-((xx-42-separation)**2+(yy-48)**2)/4.5)).astype(np.float32)
     work = Workspace(residual, np.ones(residual.shape, bool))
-    rows = work.measure(work.pixels, work.smooth(work.pixels, 2), work.cp.asarray(2.), PARAMS,
+    params = DetectionParams(pipeline_backend="gpu", deblend_min_separation=min_separation)
+    rows = work.measure(work.pixels, work.smooth(work.pixels, 2), work.cp.asarray(2.), params,
                         work.smooth(work.pixels, 1))
     assert len(rows) == expected
     centers = sorted(rows[:, 0])

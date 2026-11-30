@@ -12,6 +12,29 @@ import pytest
 from final_scripts import compare_performance_nsys as profiling
 
 
+def test_stage_timing_preserves_benchmark_detection_settings(tmp_path, monkeypatch):
+    import numpy as np
+    from astropy.io import fits
+
+    monkeypatch.chdir(Path(profiling.__file__).resolve().parents[1])
+    monkeypatch.setenv("ASTRO_BACKGROUND_BACKEND", "numpy")
+    monkeypatch.setenv("ASTRO_DETECTION_BACKEND", "python")
+    image = tmp_path / "frame.fits"
+    pixels = np.random.default_rng(7).normal(100, 1, (64, 64)).astype(np.float32)
+    fits.writeto(image, pixels)
+    args = argparse.Namespace(input=str(image), tile_size=None, repeats=1,
+                              kernel_sigma=1.25, threshold_sigma=6.0, min_area=13,
+                              mask_zero_border=False, no_background_refinement=True,
+                              no_deblend=True)
+
+    assert profiling._run_stage_timing(args, tmp_path, "staged", 1)
+    report = json.loads((tmp_path / "stage_timing_single_process/timings.json").read_text())
+    assert report["detection_params"] == {
+        "kernel_sigma": 1.25, "threshold_sigma": 6.0, "min_area": 13,
+        "refine_background": False, "deblend": False, "mask_zero_border": False,
+    }
+
+
 @pytest.mark.parametrize("selected_tier", [None, "multicore_gpu"])
 @pytest.mark.parametrize("cpu_counters", [False, True])
 def test_wall_clock_mode_needs_no_profilers_and_preserves_pipeline_settings(
@@ -48,8 +71,8 @@ def test_wall_clock_mode_needs_no_profilers_and_preserves_pipeline_settings(
         assert command[command.index("--pipeline-backend")+1] == ("gpu" if tier == "multicore_gpu" else "staged")
         assert command[command.index("--tile-size")+1] == "1024"
         assert command[command.index("--backend")+1] == "cpu"
-        assert command[command.index("--kernel-sigma")+1] == "2.0"
-        assert command[command.index("--threshold-sigma")+1] == "3.0"
+        assert command[command.index("--kernel-sigma")+1] == "1.0"
+        assert command[command.index("--threshold-sigma")+1] == "2.0"
         return samples[tier].pop(0)
 
     monkeypatch.setattr(profiling, "_run_logged", timed)
