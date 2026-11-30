@@ -25,8 +25,6 @@ def _validate_params(params: DetectionParams) -> None:
         raise ValueError("pipeline_backend must be staged or gpu")
     if not isinstance(params.refine_background, (bool, np.bool_)) or not isinstance(params.deblend, (bool, np.bool_)):
         raise ValueError("refine_background and deblend must be boolean")
-    if not isinstance(params.refine_blends, (bool, np.bool_)):
-        raise ValueError("refine_blends must be boolean")
     separation = params.deblend_min_separation
     if isinstance(separation, (bool, np.bool_)) or not isinstance(separation, (int, np.integer)) or separation < 1:
         raise ValueError("deblend_min_separation must be a positive integer")
@@ -63,7 +61,7 @@ def _measure_sources(tile: Tile, filtered: np.ndarray, noise_sigma: float,
                                        prominence, timings if profile else None,
                                        peak_image=peak_image, centroid_peaks=centroid_peaks,
                                        residual=tile.data, noise_sigma=noise_sigma,
-                                       refine_blends=params.refine_blends, fitted_centroids=fitted_centroids)
+                                       fitted_centroids=fitted_centroids)
         measuring = perf_counter()
         # Approved point-location refinement: only split components use a local
         # peak-centered centroid. Flux, area, and boxes still use the full basin.
@@ -79,7 +77,7 @@ def _measure_sources(tile: Tile, filtered: np.ndarray, noise_sigma: float,
                                        prominence, threads, valid_mask=valid, profile=profile,
                                        peak_image=peak_image,
                                        centroid_radius=max(2, math.ceil(params.kernel_sigma)),
-                                       refine_blends=params.refine_blends, noise_sigma=noise_sigma)
+                                       noise_sigma=noise_sigma)
         if profile:
             rows, labels, timings = result["rows"], result["labels"], result["timings"]
         else:

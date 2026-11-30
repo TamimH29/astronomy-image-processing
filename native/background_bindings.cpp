@@ -100,7 +100,7 @@ py::object estimate(Pixels pixels, py::ssize_t box, py::ssize_t threads,
 py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_t min_area,
                   bool deblend, py::ssize_t separation, double prominence, py::ssize_t threads,
                   py::object valid_mask, bool profile, py::object peak_image, py::ssize_t centroid_radius,
-                  bool refine_blends, double noise_sigma) {
+                  double noise_sigma) {
     image_shape(residual); image_shape(filtered);
     if (filtered.shape(0) != residual.shape(0) || filtered.shape(1) != residual.shape(1))
         throw py::value_error("filtered image must have the residual shape");
@@ -123,7 +123,7 @@ py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_
         computed = astro_cpu::detect(raw, image, valid, h, w, threshold,
                     static_cast<std::size_t>(min_area), deblend, static_cast<std::size_t>(separation),
                     prominence, static_cast<std::size_t>(threads), sharp,
-                    static_cast<std::size_t>(centroid_radius), profile, refine_blends, noise_sigma);
+                    static_cast<std::size_t>(centroid_radius), profile, noise_sigma);
     }
     py::list rows;
     for (const auto& row : computed.rows)
@@ -184,7 +184,7 @@ py::object detect(Pixels residual, Pixels filtered, double threshold, py::ssize_
 } // namespace
 
 PYBIND11_MODULE(_background_native, module) {
-    module.attr("API_VERSION") = 3;
+    module.attr("API_VERSION") = 4;
     module.attr("GLOBAL_STATISTICS_API_VERSION") = 1;
     py::register_exception<astro_background::FloatingPointFailure>(module, "FloatingPointFailure", PyExc_FloatingPointError);
     module.def("estimate_background", [](Pixels pixels, py::ssize_t box, py::ssize_t threads, py::object valid, bool refine, py::object statistics) {
@@ -202,5 +202,5 @@ PYBIND11_MODULE(_background_native, module) {
        py::arg("prominence"), py::arg("threads") = 1, py::kw_only(),
        py::arg("valid_mask") = py::none(), py::arg("profile") = false,
        py::arg("peak_image") = py::none(), py::arg("centroid_radius") = 2,
-       py::arg("refine_blends") = false, py::arg("noise_sigma") = 0.);
+       py::arg("noise_sigma") = 0.);
 }

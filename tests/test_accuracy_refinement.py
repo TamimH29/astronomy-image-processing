@@ -22,7 +22,7 @@ def engine(request, monkeypatch):
     monkeypatch.setenv("ASTRO_DETECTION_THREADS", "1")
     if kind == "cpp":
         native = pytest.importorskip("astro_pipeline._background_native")
-        assert native.API_VERSION == 3
+        assert native.API_VERSION == 4
     if kind == "gpu":
         cp = pytest.importorskip("cupy")
         if not cp.cuda.runtime.getDeviceCount():
@@ -30,10 +30,8 @@ def engine(request, monkeypatch):
     return kind
 
 
-def parameters(engine, improved=True):
-    return DetectionParams(kernel_sigma=1 if improved else 2,
-                           threshold_sigma=2 if improved else 3,
-                           refine_blends=improved, pipeline_backend="gpu" if engine == "gpu" else "staged")
+def parameters(engine):
+    return DetectionParams(pipeline_backend="gpu" if engine == "gpu" else "staged")
 
 
 def match(sources, truth):
@@ -72,21 +70,18 @@ def test_medium_sources_all_recovered_without_unmatched_detections(engine):
 
 
 def test_fresh_scenes_improve_completeness_without_added_false_detections(engine):
-    totals = [dict(matched=0, extra=0, position=[], flux=[]) for _ in range(2)]
+    matched, extra, positions, brightness = 0, 0, [], []
     for seed in range(1000000, 1000100):
         data, truth = synthetic.make_synthetic_image((256, 256), 25, seed)
-        for k in range(2):
-            sources = detection.process_image(ImageData(str(seed), data), parameters(engine, bool(k)), 1024)
-            pairs, errors, flux = match(sources, truth)
-            totals[k]["matched"] += len(pairs)
-            totals[k]["extra"] += len(sources)-len(pairs)
-            totals[k]["position"].extend(errors); totals[k]["flux"].extend(flux)
-    baseline, improved = totals
-    assert improved["matched"] > baseline["matched"]
-    assert improved["matched"] >= 2450
-    assert improved["extra"] == 0
-    assert np.median(improved["position"]) < .1 and np.quantile(improved["position"], .95) < .3
-    assert np.median(improved["flux"]) <= np.median(baseline["flux"])
+        sources = detection.process_image(ImageData(str(seed), data), parameters(engine), 1024)
+        pairs, errors, flux = match(sources, truth)
+        matched += len(pairs)
+        extra += len(sources)-len(pairs)
+        positions.extend(errors); brightness.extend(flux)
+    assert matched >= 2450
+    assert extra == 0
+    assert np.median(positions) < .1 and np.quantile(positions, .95) < .3
+    assert np.median(brightness) < .1
 
 
 @pytest.mark.parametrize("seed", [3, 31, 379])

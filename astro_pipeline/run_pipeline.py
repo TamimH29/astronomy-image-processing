@@ -36,14 +36,12 @@ def main(argv=None) -> None:
     ap.add_argument("--backend", choices=["cpu", "gpu"], default="cpu")
     ap.add_argument("--pipeline-backend", choices=["staged", "gpu"], default="staged",
                     help="gpu runs all numerical stages on device; --backend and stage environment selectors apply to staged mode")
-    ap.add_argument("--kernel-sigma", type=float, default=2.0)
-    ap.add_argument("--threshold-sigma", type=float, default=3.0)
+    ap.add_argument("--kernel-sigma", type=float, default=1.0)
+    ap.add_argument("--threshold-sigma", type=float, default=2.0)
     ap.add_argument("--min-area", type=int, default=5)
     ap.add_argument("--mask-zero-border", action="store_true", help="declare border-connected zeros to be missing coverage")
     ap.add_argument("--no-background-refinement", action="store_true", help="disable iterative source exclusion for comparisons")
     ap.add_argument("--no-deblend", action="store_true", help="keep one source per connected component")
-    ap.add_argument("--refine-blends", action=argparse.BooleanOptionalAction, default=False,
-                    help="confirm compact two-source blends with bounded local fits")
     ap.add_argument("--deblend-min-separation", type=int, default=3, help="minimum distance between peak markers in pixels")
     ap.add_argument("--deblend-prominence-sigma", type=float, default=1.0, help="minimum peak-to-saddle height in pre-filter noise units")
     ap.add_argument("--benchmark", action="store_true",
@@ -67,7 +65,7 @@ def main(argv=None) -> None:
                              deblend=not args.no_deblend,
                              deblend_min_separation=args.deblend_min_separation,
                              deblend_prominence_sigma=args.deblend_prominence_sigma,
-                             pipeline_backend=args.pipeline_backend, refine_blends=args.refine_blends)
+                             pipeline_backend=args.pipeline_backend)
 
     if args.benchmark:
         timings = benchmark(

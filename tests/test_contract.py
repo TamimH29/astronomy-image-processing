@@ -16,7 +16,7 @@ def test_as_row_matches_schema():
 
 def test_default_params():
     p = DetectionParams()
-    assert p.backend == "cpu" and p.threshold_sigma == 3.0
+    assert p.backend == "cpu" and p.kernel_sigma == 1.0 and p.threshold_sigma == 2.0
 
 
 def _scene():
@@ -198,7 +198,7 @@ def test_process_image_calls_real_humza_functions_and_preserves_inputs(monkeypat
         return result
 
     def tiles(img, tile_size, halo):
-        assert halo == 8 and tile_size == 64
+        assert halo == 4 and tile_size == 64
         result = real_tiles(img, tile_size, halo)
         recorded["tile_count"] = len(result)
         return result
@@ -230,7 +230,7 @@ def test_process_image_calls_real_humza_functions_and_preserves_inputs(monkeypat
     monkeypatch.setattr(filtering, "smooth", smooth)
     monkeypatch.setattr(detection, "_measure_sources", measure)
     sources = detection.process_image(image, params, 64)
-    assert calls == {"background": 1, "filter": 2 * recorded["tile_count"], "measure": 1, "merge": 1}
+    assert calls == {"background": 1, "filter": recorded["tile_count"], "measure": 1, "merge": 1}
     assert [s.source_id for s in sources] == [1, 2, 3, 4]
     np.testing.assert_array_equal(image.data, original)
     assert image.header == {"BUNIT": "counts"}

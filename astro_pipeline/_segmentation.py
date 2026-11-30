@@ -102,7 +102,7 @@ def _watershed(image, region, markers):
 
 def segment(filtered, valid, threshold, min_area, deblend, separation, prominence,
             timings=None, *, peak_image=None, centroid_peaks=None, residual=None,
-            noise_sigma=0., refine_blends=False, fitted_centroids=None):
+            noise_sigma=0., fitted_centroids=None):
     started = perf_counter()
     parents, count = label(valid & (filtered.astype(np.float64) > threshold), structure=CONNECTIVITY)
     sizes = np.bincount(parents.ravel(), minlength=count + 1)
@@ -120,7 +120,7 @@ def segment(filtered, valid, threshold, min_area, deblend, separation, prominenc
         markers = _markers(image, region, prominence, separation) if deblend else []
         proposal = None
         original = markers
-        if refine_blends and deblend and len(markers) == 1:
+        if deblend and len(markers) == 1:
             from ._blend import propose
             refining = perf_counter() if timings is not None else 0
             proposal = propose(residual, valid, parents, parent, window, noise_sigma, separation, timings)

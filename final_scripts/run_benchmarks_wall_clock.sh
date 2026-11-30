@@ -29,13 +29,6 @@ fi
 if [[ -n "${THRESHOLD_SIGMA:-}" ]]; then
     gpu_args+=(--threshold-sigma "$THRESHOLD_SIGMA")
 fi
-if [[ -n "${REFINE_BLENDS:-}" ]]; then
-    case "$REFINE_BLENDS" in
-        1) gpu_args+=(--refine-blends) ;;
-        0) gpu_args+=(--no-refine-blends) ;;
-        *) echo "REFINE_BLENDS must be 0 or 1" >&2; exit 2 ;;
-    esac
-fi
 
 python -u final_scripts/compare_performance_nsys.py --wall-clock-only \
     --input "$INPUT_DIR" --tile-size 1024 --repeats "$REPEATS" \

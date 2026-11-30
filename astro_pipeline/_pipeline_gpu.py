@@ -422,7 +422,7 @@ class Workspace:
                     markers[strongest[1:]] = True
                     markers = markers[:-1].reshape(self.shape)
                 refinement = None
-                if params.refine_blends and params.deblend:
+                if params.deblend:
                     with self.stage("blend_refinement"):
                         refinement = self.refine_pairs(residual, raw_parents, parents, count, sizes, markers, noise, params)
                 labels, points, split = self.watershed(peaks, parents, count, markers, params.min_area)

@@ -220,7 +220,7 @@ DetectionResult detect(const float* residual, const float* filtered, const bool*
                        std::size_t min_area, bool deblend, std::size_t separation,
                        double prominence, std::size_t threads,
                        const float* peak_image, std::size_t centroid_radius, bool profile,
-                       bool refine_blends, double noise_sigma) {
+                       double noise_sigma) {
     const auto started = Clock::now();
     if (!h || !w || !threads || !min_area || !separation || !centroid_radius || !std::isfinite(threshold) || threshold < 0 ||
             !std::isfinite(prominence) || prominence <= 0 || h > std::numeric_limits<std::size_t>::max() / w)
@@ -268,9 +268,9 @@ DetectionResult detect(const float* residual, const float* filtered, const bool*
                 detail->markers = seeds.size();
             }
             const auto refinement_start = detail ? Clock::now() : Clock::time_point{};
-            const bool refined = refine_blends && deblend && seeds.size() == 1 &&
+            const bool refined = deblend && seeds.size() == 1 &&
                 refine_group(parent,group,residual,valid,selected,h,w,noise_sigma,separation,min_area);
-            if (detail && refine_blends) {
+            if (detail) {
                 detail->refinement_ms = ms(refinement_start);
                 detail->fit_attempted = group.fit_attempted;
                 detail->fit_accepted = refined;

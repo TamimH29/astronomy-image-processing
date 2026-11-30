@@ -43,5 +43,5 @@ DetectionResult detect(const float* residual, const float* filtered, const bool*
                        std::size_t min_area, bool deblend, std::size_t separation,
                        double prominence, std::size_t threads,
                        const float* peak_image = nullptr, std::size_t centroid_radius = 2,
-                       bool profile = false, bool refine_blends = false, double noise_sigma = 0);
+                       bool profile = false, double noise_sigma = 0);
 } // namespace astro_cpu

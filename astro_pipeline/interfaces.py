@@ -38,7 +38,7 @@ from dataclasses import dataclass, field, asdict
 from typing import Literal, TypedDict
 import numpy as np
 
-INTERFACE_VERSION = 6
+INTERFACE_VERSION = 7
 
 # Fixed catalog schema (column order matters for CSV output).
 CATALOG_COLUMNS = [
@@ -172,8 +172,8 @@ class Source:
 
 @dataclass
 class DetectionParams:
-    kernel_sigma: float = 2.0         # Gaussian smoothing width (pixels)
-    threshold_sigma: float = 3.0      # k in "k * noise above background"
+    kernel_sigma: float = 1.0         # Gaussian smoothing width (pixels)
+    threshold_sigma: float = 2.0      # k in "k * noise above background"
     min_area: int = 5                 # reject smaller blobs
     backend: str = "cpu"              # "cpu" (SciPy) or "gpu" (CuPy)
     refine_background: bool = True
@@ -181,4 +181,3 @@ class DetectionParams:
     deblend_min_separation: int = 3    # pixels between retained peak markers
     deblend_prominence_sigma: float = 1.0  # peak-to-saddle height / pre-filter noise
     pipeline_backend: str = "staged"  # "gpu" keeps all numerical stages on device
-    refine_blends: bool = False      # opt-in compact two-source model confirmation

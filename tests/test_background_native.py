@@ -23,7 +23,7 @@ def default_backend(monkeypatch):
 def native():
     module = pytest.importorskip("astro_pipeline._background_native",
                                 reason="native background extension is not built")
-    assert getattr(module, "API_VERSION", 0) == 3, "rebuild the stale native CPU extension"
+    assert getattr(module, "API_VERSION", 0) == 4, "rebuild the stale native CPU extension"
     return module
 
 
@@ -132,7 +132,7 @@ def test_cpp_dispatch_defaults_to_one_thread_per_process(monkeypatch):
     def estimate(data, box, threads, **kwargs):
         calls.append((box, threads))
         return np.zeros_like(data), 0.0
-    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=3, estimate_background=estimate))
+    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=4, estimate_background=estimate))
     monkeypatch.setenv("ASTRO_BACKGROUND_BACKEND", "cpp")
     background.estimate_background(np.ones((9, 13), np.float32))
     assert calls == [(64, 1)]
@@ -155,7 +155,7 @@ def test_cpp_dispatch_respects_process_cpu_affinity(monkeypatch):
     def estimate(data, box, threads, **kwargs):
         calls.append(threads)
         return np.zeros_like(data), 0.0
-    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=3, estimate_background=estimate))
+    monkeypatch.setattr(background, "import_module", lambda name: SimpleNamespace(API_VERSION=4, estimate_background=estimate))
     monkeypatch.setattr(background.os, "sched_getaffinity", lambda pid: {0, 1})
     monkeypatch.setenv("ASTRO_BACKGROUND_BACKEND", "cpp")
     monkeypatch.setenv("ASTRO_BACKGROUND_THREADS", "100000000000000000000")
@@ -381,7 +381,6 @@ def test_real_fits_injected_star_recovery(request, monkeypatch, filename, requir
                                       DetectionParams(backend=filter_backend,
                                           kernel_sigma=1 if improved else 2,
                                           threshold_sigma=2 if improved else 3,
-                                          refine_blends=improved,
                                           pipeline_backend="gpu" if background_backend == "resident" else "staged"), 256)
     measured = np.array([[source.x_centroid, source.y_centroid] for source in sources])
     expected = np.array([[source["x"], source["y"]] for source in truth])

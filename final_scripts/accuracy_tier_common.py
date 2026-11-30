@@ -59,13 +59,12 @@ def run_tier(tier: str) -> None:
                         help="number of FITS frames to read ahead with one processing worker")
     parser.add_argument("--tile-size", type=int, default=None)
     parser.add_argument("--match-radius", type=float, default=3.0)
-    parser.add_argument("--kernel-sigma", type=float, default=2.0)
-    parser.add_argument("--threshold-sigma", type=float, default=3.0)
+    parser.add_argument("--kernel-sigma", type=float, default=1.0)
+    parser.add_argument("--threshold-sigma", type=float, default=2.0)
     parser.add_argument("--min-area", type=int, default=5)
     parser.add_argument("--mask-zero-border", action="store_true")
     parser.add_argument("--no-background-refinement", action="store_true")
     parser.add_argument("--no-deblend", action="store_true")
-    parser.add_argument("--refine-blends", action=argparse.BooleanOptionalAction, default=False)
     args = parser.parse_args()
 
     if config["single_core"]:
@@ -100,7 +99,6 @@ def run_tier(tier: str) -> None:
         refine_background=not args.no_background_refinement,
         deblend=not args.no_deblend,
         pipeline_backend=config["pipeline_backend"],
-        refine_blends=args.refine_blends,
     )
     result = run_batch(paths, params, workers, args.tile_size,
                        mask_zero_border=args.mask_zero_border, prefetch=args.prefetch)

@@ -29,7 +29,7 @@ def cpu_backends(request, monkeypatch):
     bg, detector = request.param
     if "cpp" in request.param:
         native = pytest.importorskip("astro_pipeline._background_native")
-        assert native.API_VERSION == 3, "rebuild the stale native extension"
+        assert native.API_VERSION == 4, "rebuild the stale native extension"
     monkeypatch.setenv("ASTRO_BACKGROUND_BACKEND", bg)
     monkeypatch.setenv("ASTRO_DETECTION_BACKEND", detector)
     monkeypatch.setenv("ASTRO_BACKGROUND_THREADS", "2")
@@ -126,7 +126,7 @@ def test_rejecting_a_small_peak_preserves_source_measurements(source_detector, s
 
 
 def test_mask_contract_is_appended_and_tiles_preserve_it():
-    assert INTERFACE_VERSION == 6
+    assert INTERFACE_VERSION == 7
     pixels = np.ones((17, 23), np.float32)
     valid = pixels.astype(bool)
     valid[7:12, 8:13] = False

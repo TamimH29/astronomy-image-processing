@@ -48,8 +48,8 @@ def test_wall_clock_mode_needs_no_profilers_and_preserves_pipeline_settings(
         assert command[command.index("--pipeline-backend")+1] == ("gpu" if tier == "multicore_gpu" else "staged")
         assert command[command.index("--tile-size")+1] == "1024"
         assert command[command.index("--backend")+1] == "cpu"
-        assert command[command.index("--kernel-sigma")+1] == "2.0"
-        assert command[command.index("--threshold-sigma")+1] == "3.0"
+        assert command[command.index("--kernel-sigma")+1] == "1.0"
+        assert command[command.index("--threshold-sigma")+1] == "2.0"
         return samples[tier].pop(0)
 
     monkeypatch.setattr(profiling, "_run_logged", timed)
