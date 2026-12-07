@@ -2,10 +2,13 @@ PYTHON ?= python3
 COMPUTE_SANITIZER ?= compute-sanitizer
 TSAN_CXX ?= g++
 
-.PHONY: racecheck threadsanitizer
+.PHONY: memcheck racecheck threadsanitizer
 
 # On Vista, activate the project environment in a Slurm compute allocation.
 # Set COMPUTE_SANITIZER to its full path if it is missing from PATH.
+memcheck:
+	"$(PYTHON)" scripts/run_sanitizers.py memcheck --compute-sanitizer "$(COMPUTE_SANITIZER)" $(MEMCHECK_ARGS)
+
 # Checks CUDA kernels and threaded callers by default. Set RACECHECK_TESTS to
 # pytest paths or node IDs to check other cases, including spawned workers.
 racecheck:
