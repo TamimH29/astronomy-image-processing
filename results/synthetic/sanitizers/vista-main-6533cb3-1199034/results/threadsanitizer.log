@@ -1,0 +1,114 @@
+"python" scripts/run_sanitizers.py threadsanitizer --cxx "/opt/apps/gcc/14.2.0/bin/g++"
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/apps/gcc/14.2.0/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python: /scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/bin/python (found version "3.12.16") found components: Interpreter Development.Module
+-- Performing Test HAS_FLTO_AUTO
+-- Performing Test HAS_FLTO_AUTO - Success
+-- Configuring done (2.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: /scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build
+gmake[1]: Entering directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+gmake[2]: Entering directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+gmake[3]: Entering directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+gmake[3]: Leaving directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+gmake[3]: Entering directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+[ 75%] Building CXX object CMakeFiles/_background_native.dir/native/background.cpp.o
+[ 75%] Building CXX object CMakeFiles/_background_native.dir/native/background_bindings.cpp.o
+[ 75%] Building CXX object CMakeFiles/_background_native.dir/native/image_ops.cpp.o
+In file included from /opt/apps/gcc/14.2.0/include/c++/14.2.0/functional:59,
+                 from /scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background.hpp:7,
+                 from /scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background.cpp:1:
+/opt/apps/gcc/14.2.0/include/c++/14.2.0/bits/std_function.h: In instantiation of ‘_Res std::function<_Res(_ArgTypes ...)>::operator()(_ArgTypes ...) const [with _Res = std::pair<double, double>; _ArgTypes = {const float*, const unsigned char*}]’:
+/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background.cpp:243:50:   required from here
+  243 |             const auto result = global_statistics(nullptr, nullptr);
+      |                                 ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/opt/apps/gcc/14.2.0/include/c++/14.2.0/bits/std_function.h:587:7: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+  587 |       operator()(_ArgTypes... __args) const
+      |       ^~~~~~~~
+/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp: In lambda function:
+/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp:66:20: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   66 |             return result;
+      |                    ^~~~~~
+In file included from /scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/attr.h:14,
+                 from /scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/detail/class.h:12,
+                 from /scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/pybind11.h:12,
+                 from /scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/numpy.h:12,
+                 from /scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp:5:
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h: In instantiation of ‘pybind11::detail::make_caster<T> pybind11::detail::load_type(const pybind11::handle&) [with T = std::pair<double, double>; make_caster<T> = type_caster<std::pair<double, double>, void>]’:
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1701:35:   required from ‘T pybind11::cast(const handle&) [with T = std::pair<double, double>; typename std::enable_if<((! std::is_base_of<detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && (! std::is_same<typename std::remove_cvref<_Tp>::type, _object*>::value)), int>::type <anonymous> = 0]’
+ 1701 |     return cast_op<T>(load_type<T>(handle));
+      |                       ~~~~~~~~~~~~^~~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1805:19:   required from ‘std::enable_if_t<((bool)((! std::is_base_of<pybind11::detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && pybind11::detail::negation<std::integral_constant<bool, (pybind11::detail::move_always<T>::value || pybind11::detail::move_if_unreferenced<T>::value)> >::value)), T> pybind11::cast(object&&) [with T = std::pair<double, double>; std::enable_if_t<((bool)((! std::is_base_of<detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && detail::negation<std::integral_constant<bool, (detail::move_always<T>::value || detail::move_if_unreferenced<T>::value)> >::value)), T> = std::pair<double, double>; typename std::remove_reference<_Tp>::type = std::pair<double, double>]’
+ 1805 |     return cast<T>(object);
+      |            ~~~~~~~^~~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1820:29:   required from ‘T pybind11::object::cast() && [with T = std::pair<double, double>]’
+ 1820 |     return pybind11::cast<T>(std::move(*this));
+      |            ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp:63:69:   required from here
+   62 |             const auto result = statistics(level_arg, source_arg)
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~    
+   63 |                                     .cast<std::pair<double, double>>();
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1675:16: note: parameter passing for argument of type ‘pybind11::detail::type_caster<std::pair<double, double>, void>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+ 1675 | make_caster<T> load_type(const handle &handle) {
+      |                ^~~~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h: In instantiation of ‘typename pybind11::detail::make_caster<T>::cast_op_type<typename std::add_rvalue_reference<_Tp>::type> pybind11::detail::cast_op(make_caster<T>&&) [with T = std::pair<double, double>; typename make_caster<T>::cast_op_type<typename std::add_rvalue_reference<_Tp>::type> = std::pair<double, double>; make_caster<T> = type_caster<std::pair<double, double>, void>; typename std::add_rvalue_reference<_Tp>::type = std::pair<double, double>&&]’:
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1701:22:   required from ‘T pybind11::cast(const handle&) [with T = std::pair<double, double>; typename std::enable_if<((! std::is_base_of<detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && (! std::is_same<typename std::remove_cvref<_Tp>::type, _object*>::value)), int>::type <anonymous> = 0]’
+ 1701 |     return cast_op<T>(load_type<T>(handle));
+      |            ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1805:19:   required from ‘std::enable_if_t<((bool)((! std::is_base_of<pybind11::detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && pybind11::detail::negation<std::integral_constant<bool, (pybind11::detail::move_always<T>::value || pybind11::detail::move_if_unreferenced<T>::value)> >::value)), T> pybind11::cast(object&&) [with T = std::pair<double, double>; std::enable_if_t<((bool)((! std::is_base_of<detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && detail::negation<std::integral_constant<bool, (detail::move_always<T>::value || detail::move_if_unreferenced<T>::value)> >::value)), T> = std::pair<double, double>; typename std::remove_reference<_Tp>::type = std::pair<double, double>]’
+ 1805 |     return cast<T>(object);
+      |            ~~~~~~~^~~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1820:29:   required from ‘T pybind11::object::cast() && [with T = std::pair<double, double>]’
+ 1820 |     return pybind11::cast<T>(std::move(*this));
+      |            ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp:63:69:   required from here
+   62 |             const auto result = statistics(level_arg, source_arg)
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~    
+   63 |                                     .cast<std::pair<double, double>>();
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:53:1: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   53 | cast_op(make_caster<T> &&caster) {
+      | ^~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h: In function ‘T pybind11::cast(const handle&) [with T = std::pair<double, double>; typename std::enable_if<((! std::is_base_of<detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && (! std::is_same<typename std::remove_cvref<_Tp>::type, _object*>::value)), int>::type <anonymous> = 0]’:
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1701:35: note: parameter passing for argument of type ‘pybind11::detail::type_caster<std::pair<double, double>, void>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+ 1701 |     return cast_op<T>(load_type<T>(handle));
+      |                       ~~~~~~~~~~~~^~~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1701:43: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+ 1701 |     return cast_op<T>(load_type<T>(handle));
+      |                                           ^
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h: In function ‘pybind11::detail::make_caster<T> pybind11::detail::load_type(const pybind11::handle&) [with T = std::pair<double, double>]’:
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1675:16: note: parameter passing for argument of type ‘pybind11::detail::type_caster<std::pair<double, double>, void>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+ 1675 | make_caster<T> load_type(const handle &handle) {
+      |                ^~~~~~~~~
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h: In function ‘typename pybind11::detail::make_caster<T>::cast_op_type<typename std::add_rvalue_reference<_Tp>::type> pybind11::detail::cast_op(make_caster<T>&&) [with T = std::pair<double, double>]’:
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:53:1: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   53 | cast_op(make_caster<T> &&caster) {
+      | ^~~~~~~
+In function ‘T pybind11::cast(const handle&) [with T = std::pair<double, double>; typename std::enable_if<((! std::is_base_of<detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && (! std::is_same<typename std::remove_cvref<_Tp>::type, _object*>::value)), int>::type <anonymous> = 0]’,
+    inlined from ‘std::enable_if_t<((bool)((! std::is_base_of<pybind11::detail::pyobject_tag, typename std::remove_reference<_Tp>::type>::value) && pybind11::detail::negation<std::integral_constant<bool, (pybind11::detail::move_always<T>::value || pybind11::detail::move_if_unreferenced<T>::value)> >::value)), T> pybind11::cast(object&&) [with T = std::pair<double, double>]’ at /scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1805:19,
+    inlined from ‘T pybind11::object::cast() && [with T = std::pair<double, double>]’ at /scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1820:29,
+    inlined from ‘{anonymous}::estimate(Pixels, pybind11::ssize_t, pybind11::ssize_t, pybind11::object, bool, bool, pybind11::object)::<lambda(const float*, const uint8_t*)>’ at /scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp:63:69:
+/scratch/11810/samuelli05/conda-envs/astronomy-cuda12-vista/include/pybind11/cast.h:1701:35: note: parameter passing for argument of type ‘pybind11::detail::type_caster<std::pair<double, double>, void>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+ 1701 |     return cast_op<T>(load_type<T>(handle));
+      |                       ~~~~~~~~~~~~^~~~~~~~
+/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp: In lambda function:
+/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/native/background_bindings.cpp:43:20: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   43 |         provider = [statistics, output, snapshot, snapshot_data, height, width]
+      |                    ^
+[100%] Linking CXX shared module /scratch/11810/samuelli05/astro-tsan-wvtk1wjr/src/astro_pipeline/_background_native.cpython-312-aarch64-linux-gnu.so
+gmake[3]: Leaving directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+[100%] Built target _background_native
+gmake[2]: Leaving directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+gmake[1]: Leaving directory '/scratch/11810/samuelli05/astro-tsan-wvtk1wjr/build'
+................................                                         [100%]
+32 passed, 125 deselected in 15.46s
+.....                                                                    [100%]
+5 passed, 37 deselected in 10.39s

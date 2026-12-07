@@ -1,0 +1,9 @@
+
+ ** CUDA GPU MemOps Summary (by Size) (cuda_gpu_mem_size_sum):
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------
+  13166.932   9298     1.416     0.017     0.000    12.583        3.076  [CUDA memset]                 
+   6846.731   1959     3.495     3.049     0.000    12.198        4.143  [CUDA memcpy Device-to-Device]
+   1528.831   1199     1.275     0.000     0.000    12.198        3.403  [CUDA memcpy Host-to-Device]  
+      3.196   7587     0.000     0.000     0.000     0.148        0.004  [CUDA memcpy Device-to-Host]  

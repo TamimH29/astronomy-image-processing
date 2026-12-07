@@ -1,0 +1,5 @@
+"python" scripts/run_sanitizers.py racecheck --compute-sanitizer "/home1/apps/nvidia/Linux_aarch64/25.3/cuda/12.8/compute-sanitizer/compute-sanitizer" tests/test_pipeline_gpu.py::test_mesh_clipping_exact_medians_and_padding
+========= COMPUTE-SANITIZER
+.......                                                                  [100%]
+7 passed in 2.46s
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)

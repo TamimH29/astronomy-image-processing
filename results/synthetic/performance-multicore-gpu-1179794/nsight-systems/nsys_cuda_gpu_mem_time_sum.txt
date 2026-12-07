@@ -1,0 +1,9 @@
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ------------------------------
+     36.0         54083072  48077    1124.9     960.0       704      6496        510.6  [CUDA memset]                 
+     28.8         43344096   5108    8485.5    5824.0       704     22368       7815.7  [CUDA memcpy Device-to-Device]
+     28.7         43163776  15669    2754.7    2624.0      1312      6208       1030.0  [CUDA memcpy Device-to-Host]  
+      6.4          9660160   1578    6121.8    2112.0       704     71776      12523.3  [CUDA memcpy Host-to-Device]  

@@ -1,0 +1,5 @@
+CPU worker processes,Trials,Median wall time (s),Min wall time (s),Max wall time (s),Frames/s,Speedup vs 1 worker (×),Parallel efficiency (%)
+1,5,372.659,372.327,374.996,0.27,1.00,100.0
+18,5,25.962,25.893,30.671,3.85,14.35,79.7
+36,5,15.598,15.543,23.709,6.41,23.89,66.4
+72,5,12.586,12.405,19.131,7.95,29.61,41.1

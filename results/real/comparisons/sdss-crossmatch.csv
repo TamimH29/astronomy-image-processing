@@ -1,0 +1,4 @@
+Configuration,Match radius (px),Frames,Detections,SDSS matches,Unmatched detections,Unmatched share (%),Bright SDSS sources,Bright SDSS matches,Bright recovery (%)
+Original at old settings,3,100,28664,25017,3647,12.72,16299,15610,95.77
+Current at old settings,3,100,28768,25038,3730,12.97,16299,15610,95.77
+Current defaults,3,100,49280,42492,6788,13.77,16299,15750,96.63

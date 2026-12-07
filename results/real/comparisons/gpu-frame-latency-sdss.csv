@@ -1,0 +1,3 @@
+Prefetched frames,Trials,Frames measured,Median FITS read (ms),Median wait after read (ms),Median compute (ms),Median read to ready (ms),Median batch start to ready (ms),P95 read to ready (ms)
+0,3,300,4.403,0.001,25.951,30.408,2911.058,42.035
+1,3,300,4.438,27.940,28.290,62.180,2549.333,79.936

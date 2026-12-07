@@ -1,0 +1,27 @@
+========= COMPUTE-SANITIZER
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381184 hazards]
+========= 
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381184 hazards]
+========= 
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381184 hazards]
+========= 
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381184 hazards]
+========= 
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381184 hazards]
+========= 
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381184 hazards]
+========= 
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381120 hazards]
+========= 
+========= Warning: Race reported between Read access at cupy_nonzero_kernel_incomplete_scan+0x470
+=========     and Write access at cupy_nonzero_kernel_incomplete_scan+0x640 [381184 hazards]
+========= 
+1 images, 393 sources -> /scratch/11810/samuelli05/astro-main-sanitizers.T2ooWE/results/racecheck-catalog.csv
+========= RACECHECK SUMMARY: 8 hazards displayed (0 errors, 8 warnings)

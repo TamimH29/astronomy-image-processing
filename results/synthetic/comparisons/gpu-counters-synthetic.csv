@@ -1,0 +1,4 @@
+Slurm job,Configuration,GPU worker processes,Prefetched FITS frames,Mean SM active (%),Kernel launches,Summed kernel time (ms),Kernel active time (ms),Memcpy operations,Summed memcpy time (ms),Transferred data (GB),CUDA API calls,Summed CUDA API time (ms)
+1179794,Synthetic benchmark,18,,,334030,5385.048,4480.336,22355,96.168,74.009,465645,144608.183
+1177418,Synthetic benchmark,36,,,334030,6284.424,4641.162,22733,97.746,74.083,487545,401149.230
+1171321,Synthetic benchmark,72,,,334030,6806.729,4767.244,23489,98.465,74.230,531143,1346140.817

@@ -1,0 +1,49 @@
+data:   100 real files from /scratch/11810/samuelli05/astronomy-image-processing/100_image_real/sdss_frames
+reader: io_fits.read_fits
+cpus:   72   repeats: 5 (median)
+filter: cpu; background: numpy (1 threads); detection: python (1 threads)
+global background statistics: cpu
+
+=== tile_size = 1024 ===
+stage          ms/image  % of pipeline
+io                  4.8          13.8%
+background         17.8          51.7%
+tile                1.2           3.6%
+filter              3.3           9.6%
+detect              5.0          14.5%
+merge               0.5           1.4%
+other               1.9           5.4%
+total              34.4         100.0%
+unprofiled processing: 29.20 ms/image
+sub-stages (ms/image; CPU global median is a subset of background noise):
+  background_mesh                    2.57
+  background_interpolation           2.25
+  background_noise                   6.52
+  background_global_median           0.00
+  background_source_mask             6.22
+  label                              0.69
+  deblend                            3.84
+  measurement                        0.28
+
+accelerated-stage share f = 0.759 (background, filter, detect)
+Amdahl bound (infinitely fast accelerated stages): 4.14x
+  stages  5x faster -> overall 2.54x
+  stages 10x faster -> overall 3.15x
+  stages 20x faster -> overall 3.58x
+2x target is reachable by speeding up these stages alone
+resident GPU diagnostics (event intervals include stream waits):
+  gpu_h2d                            1.03 ms/image
+  gpu_compute                       25.56 ms/image
+  gpu_d2h                            0.56 ms/image
+  deblend_markers                    2.15 ms/image
+  deblend_watershed                  0.92 ms/image
+  deblend_pruning                    0.27 ms/image
+  explicit_h2d_bytes             15247360 bytes/image
+  catalog_d2h_bytes                 18345 bytes/image
+  scalar_d2h_bytes                    230 bytes/image
+  device_pool_peak_bytes        739077120 bytes/image
+FITS-to-written-catalog batch wall time (1 workers, includes I/O and pool startup): 3.360 s
+process peak RSS: 2431.4 MiB (includes resident inputs and profiling buffers)
+
+Notes: The OS file cache is warm, so I/O is a lower bound;
+real SDSS .bz2 files add decompression time. Re-run on a TACC CPU node for final numbers.

@@ -1,0 +1,4 @@
+GPU worker processes,Trials,Median wall time (s),Min wall time (s),Max wall time (s),Frames/s,Speedup vs 72 workers (×)
+18,3,12.866,12.845,23.459,7.77,2.30
+36,3,17.467,17.434,27.548,5.73,1.69
+72,3,29.560,29.437,40.022,3.38,1.00

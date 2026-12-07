@@ -1,0 +1,51 @@
+/work/11301/thasan/vista/venvs/astro-pipeline/lib/python3.11/site-packages/cupyx/jit/_interface.py:247: FutureWarning: cupyx.jit.rawkernel is experimental. The interface can change in the future.
+  cupy._util.experimental('cupyx.jit.rawkernel')
+data:   100 real files from /work/11301/thasan/vista/ECE379K/astronomy-image-processing/100_image_synth
+reader: io_fits.read_fits
+cpus:   72   repeats: 3 (median)
+filter: cpu; background: numpy (1 threads); detection: python (1 threads)
+global background statistics: cpu
+
+=== tile_size = 1024 ===
+stage          ms/image  % of pipeline
+io                  5.0           7.8%
+background         47.2          73.0%
+tile                1.3           2.1%
+filter              4.0           6.2%
+detect              5.1           7.9%
+merge               0.1           0.1%
+other               1.9           2.9%
+total              64.7         100.0%
+unprofiled processing: 59.76 ms/image
+sub-stages (ms/image; CPU global median is a subset of background noise):
+  background_mesh                   23.49
+  background_interpolation           2.55
+  background_noise                  12.68
+  background_global_median           0.00
+  background_source_mask             8.17
+  label                              0.65
+  deblend                            4.07
+  measurement                        0.25
+
+accelerated-stage share f = 0.871 (background, filter, detect)
+Amdahl bound (infinitely fast accelerated stages): 7.76x
+  stages  5x faster -> overall 3.30x
+  stages 10x faster -> overall 4.63x
+  stages 20x faster -> overall 5.80x
+2x target is reachable by speeding up these stages alone
+resident GPU diagnostics (event intervals include stream waits):
+  gpu_h2d                            1.35 ms/image
+  gpu_compute                       55.74 ms/image
+  gpu_d2h                            0.62 ms/image
+  deblend_markers                    2.14 ms/image
+  deblend_watershed                  1.28 ms/image
+  deblend_pruning                    0.23 ms/image
+  explicit_h2d_bytes             20971520 bytes/image
+  catalog_d2h_bytes                  2243 bytes/image
+  scalar_d2h_bytes                    305 bytes/image
+  device_pool_peak_bytes        704796160 bytes/image
+FITS-to-written-catalog batch wall time (1 workers, includes I/O and pool startup): 6.298 s
+process peak RSS: 3310.4 MiB (includes resident inputs and profiling buffers)
+
+Notes: The OS file cache is warm, so I/O is a lower bound;
+real SDSS .bz2 files add decompression time. Re-run on a TACC CPU node for final numbers.

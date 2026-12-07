@@ -1,0 +1,10 @@
+"python" scripts/run_sanitizers.py memcheck --compute-sanitizer "/home1/apps/nvidia/Linux_aarch64/25.3/cuda/12.8/compute-sanitizer/compute-sanitizer" --input /scratch/11810/samuelli05/astro-main-sanitizers.T2ooWE/src/100_image_real/sdss_frames/frame-r-000094-2-0070.fits --results-dir /scratch/11810/samuelli05/astro-main-sanitizers.T2ooWE/results/memcheck tests/test_pipeline_gpu.py::test_mesh_clipping_exact_medians_and_padding
+Memcheck: GPU tests
+========= COMPUTE-SANITIZER
+.......
+7 passed in 2.65s
+========= ERROR SUMMARY: 0 errors
+Memcheck: /scratch/11810/samuelli05/astro-main-sanitizers.T2ooWE/src/100_image_real/sdss_frames/frame-r-000094-2-0070.fits -> /scratch/11810/samuelli05/astro-main-sanitizers.T2ooWE/results/memcheck/catalog-1.csv
+========= COMPUTE-SANITIZER
+1 images, 393 sources -> /scratch/11810/samuelli05/astro-main-sanitizers.T2ooWE/results/memcheck/catalog-1.csv
+========= ERROR SUMMARY: 0 errors

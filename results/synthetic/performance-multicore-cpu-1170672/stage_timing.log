@@ -1,0 +1,38 @@
+data:   100 real files from /work/11301/thasan/vista/ECE379K/astronomy-image-processing/100_image_synth
+reader: io_fits.read_fits
+cpus:   72   repeats: 5 (median)
+filter: cpu; background: numpy (1 threads); detection: python (1 threads)
+global background statistics: cpu
+
+=== tile_size = 1024 ===
+stage          ms/image  % of pipeline
+io                  5.1           0.1%
+background       3454.7          92.9%
+tile                1.3           0.0%
+filter            162.1           4.4%
+detect             86.0           2.3%
+merge               0.1           0.0%
+other               7.8           0.2%
+total            3717.0         100.0%
+unprofiled processing: 3713.23 ms/image
+sub-stages (ms/image; CPU global median is a subset of background noise):
+  background_mesh                  689.00
+  background_interpolation          38.82
+  background_noise                 964.38
+  background_global_median         832.76
+  background_source_mask          1760.47
+  label                             25.55
+  deblend                           47.56
+  measurement                        9.26
+
+accelerated-stage share f = 0.044 (filter)
+Amdahl bound (infinitely fast accelerated stages): 1.05x
+  stages  5x faster -> overall 1.04x
+  stages 10x faster -> overall 1.04x
+  stages 20x faster -> overall 1.04x
+2x target is NOT reachable by speeding up these stages alone (f must exceed 0.5)
+FITS-to-written-catalog batch wall time (1 workers, includes I/O and pool startup): 372.532 s
+process peak RSS: 3308.4 MiB (includes resident inputs and profiling buffers)
+
+Notes: The OS file cache is warm, so I/O is a lower bound;
+real SDSS .bz2 files add decompression time. Re-run on a TACC CPU node for final numbers.

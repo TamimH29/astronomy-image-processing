@@ -1,0 +1,5 @@
+Configuration,Revision,Smoothing σ,Threshold σ,Trials,Median (s),Min (s),Max (s),Detections,Source
+Original at old settings,7edb00e,2.0,3.0,4,5.214613438933156,4.913157643051818,5.617026089923456,28664,Revision trials
+Kernel changes only,4393ef3,2.0,3.0,4,4.947443834505975,4.7217226510401815,5.232929165940732,28664,Revision trials
+Current at old settings,39054a0,2.0,3.0,4,5.09658460598439,4.981998343952,5.329395714914426,28768,Revision trials
+Current defaults,39054a0,1.0,2.0,4,5.195916016120464,4.942795126931742,5.82207015203312,49280,Revision trials

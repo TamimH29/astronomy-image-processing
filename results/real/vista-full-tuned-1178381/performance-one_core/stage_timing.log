@@ -1,0 +1,38 @@
+data:   100 real files from /scratch/11810/samuelli05/astronomy-image-processing/100_image_real/sdss_frames
+reader: io_fits.read_fits
+cpus:   72   repeats: 5 (median)
+filter: cpu; background: numpy (1 threads); detection: python (1 threads)
+global background statistics: cpu
+
+=== tile_size = 1024 ===
+stage          ms/image  % of pipeline
+io                  4.7           0.2%
+background       1932.8          82.5%
+tile                0.8           0.0%
+filter            109.1           4.7%
+detect            289.2          12.3%
+merge               0.5           0.0%
+other               5.2           0.2%
+total            2342.5         100.0%
+unprofiled processing: 2337.73 ms/image
+sub-stages (ms/image; CPU global median is a subset of background noise):
+  background_mesh                  335.20
+  background_interpolation          30.85
+  background_noise                 438.29
+  background_global_median         379.44
+  background_source_mask          1127.58
+  label                             17.09
+  deblend                          258.56
+  measurement                       10.89
+
+accelerated-stage share f = 0.047 (filter)
+Amdahl bound (infinitely fast accelerated stages): 1.05x
+  stages  5x faster -> overall 1.04x
+  stages 10x faster -> overall 1.04x
+  stages 20x faster -> overall 1.05x
+2x target is NOT reachable by speeding up these stages alone (f must exceed 0.5)
+FITS-to-written-catalog batch wall time (1 workers, includes I/O and pool startup): 234.618 s
+process peak RSS: 2433.2 MiB (includes resident inputs and profiling buffers)
+
+Notes: The OS file cache is warm, so I/O is a lower bound;
+real SDSS .bz2 files add decompression time. Re-run on a TACC CPU node for final numbers.

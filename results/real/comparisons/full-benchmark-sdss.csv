@@ -1,0 +1,10 @@
+Configuration,Device,Worker processes,Prefetched FITS frames,Trials,Median wall time (s),Min wall time (s),Max wall time (s),Frames/s,Speedup vs CPU 1 worker (×),Speedup vs CPU 72 workers (×)
+Original full suite,CPU,1,0,5,236.061,235.826,241.489,0.42,1.00,0.04
+Original full suite,CPU,72,0,5,9.329,9.283,9.694,10.72,25.31,1.00
+Original full suite,GH200,72,0,5,25.144,24.948,25.974,3.98,9.39,0.37
+"Tuned GPU, old defaults",CPU,1,0,5,236.351,236.063,241.794,0.42,1.00,0.04
+"Tuned GPU, old defaults",CPU,72,0,5,9.408,9.281,9.790,10.63,25.12,1.00
+"Tuned GPU, old defaults",GH200,1,1,5,4.913,4.836,7.657,20.36,48.11,1.91
+Current full suite,CPU,1,0,5,254.237,253.734,260.661,0.39,1.00,0.04
+Current full suite,CPU,72,0,5,11.030,10.951,11.524,9.07,23.05,1.00
+Current full suite,GH200,1,1,5,4.688,4.641,7.336,21.33,54.23,2.35

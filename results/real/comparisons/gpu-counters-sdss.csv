@@ -1,0 +1,4 @@
+Slurm job,Configuration,GPU worker processes,Prefetched FITS frames,Mean SM active (%),Kernel launches,Summed kernel time (ms),Kernel active time (ms),Memcpy operations,Summed memcpy time (ms),Transferred data (GB),CUDA API calls,Summed CUDA API time (ms)
+1177584,Original,72,0,5.97,146629,1622.677,1592.103,13718,42.172,11.267,306348,1231721.371
+1178381,"Tuned GPU, old defaults",1,1,20.26,146629,1538.526,1514.773,11517,25.749,10.978,215426,1533.846
+1182759,Current defaults,1,1,14.17,134838,1342.725,1331.945,10745,23.250,8.379,178331,1482.970

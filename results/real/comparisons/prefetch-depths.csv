@@ -1,0 +1,7 @@
+Prefetched FITS frames,Trials,Median wall time (s),Min wall time (s),Max wall time (s),Frames/s,Rounds faster than depth 0,Median paired time saved (%)
+0,12,5.032,4.938,5.233,19.87,,
+1,12,4.798,4.718,4.967,20.84,12,3.98
+2,12,4.808,4.733,4.975,20.80,12,3.45
+3,12,4.857,4.756,5.227,20.59,9,2.64
+4,12,4.915,4.836,5.051,20.35,10,1.15
+8,12,5.031,4.852,5.269,19.88,5,-0.70

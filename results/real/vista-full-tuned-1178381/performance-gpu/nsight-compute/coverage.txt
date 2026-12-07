@@ -1,0 +1,643 @@
+Speed of Light: COMPLETE
+All expected symbols sampled; additional configurations remain unmeasured
+Benchmark workers: 1; SOL diagnostic workers: 1
+Covered symbols: 159/159
+One invocation per symbol; other launch configurations are not characterized.
+Elapsed seconds: 230.222
+
+void vector_fft<(unsigned int)525, EPT<(unsigned int)21>, (unsigned int)1, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z10vector_fftILj525E3EPTIJLj21EEELj1ELj0EL9padding_t14EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t0Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(1050, 1, 1, 25, 1, 1, 0, 8400)]; unmeasured configurations: 1
+
+void regular_fft<(unsigned int)490, EPT<(unsigned int)7, (unsigned int)10>, (unsigned int)8, (unsigned int)1, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z11regular_fftILj490E3EPTIJLj7ELj10EEELj8ELj1EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(66, 1, 1, 8, 70, 1, 0, 31360)]; unmeasured configurations: 0
+
+void regular_fft<(unsigned int)512, EPT<(unsigned int)8>, (unsigned int)8, (unsigned int)2, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z11regular_fftILj512E3EPTIJLj8EEELj8ELj2EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(68, 1, 1, 8, 64, 1, 0, 32768)]; unmeasured configurations: 0
+
+void regular_fft_c2r<(unsigned int)1080, EPT<(unsigned int)9, (unsigned int)10, (unsigned int)12>, (unsigned int)1, (unsigned int)7, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z15regular_fft_c2rILj1080E3EPTIJLj9ELj10ELj12EEELj1ELj7EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t0Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(1080, 1, 1, 120, 1, 1, 0, 8640)]; unmeasured configurations: 1
+
+void regular_fft_r2c<(unsigned int)1080, EPT<(unsigned int)9, (unsigned int)10, (unsigned int)12>, (unsigned int)1, (unsigned int)7, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)0, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z15regular_fft_r2cILj1080E3EPTIJLj9ELj10ELj12EEELj1ELj7EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t0Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(1080, 1, 1, 120, 1, 1, 0, 8640)]; unmeasured configurations: 1
+
+void preprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)
+Symbol: _Z17preprocess_kernelIdjL20loadstore_modifier_t2EEv19real_complex_args_tIT0_E
+Profiles: 1; sampled configurations: [(1079, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+void postprocess_kernel<double, unsigned int, (loadstore_modifier_t)2>(real_complex_args_t<T2>)
+Symbol: _Z18postprocess_kernelIdjL20loadstore_modifier_t2EEv19real_complex_args_tIT0_E
+Profiles: 1; sampled configurations: [(1079, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+void regular_fft_factor<(unsigned int)25, EPT<(unsigned int)5>, (unsigned int)32, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z18regular_fft_factorILj25E3EPTIJLj5EEELj32ELj0EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(691, 1, 1, 32, 5, 1, 0, 6400)]; unmeasured configurations: 0
+
+void regular_fft_factor<(unsigned int)27, EPT<(unsigned int)9>, (unsigned int)32, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z18regular_fft_factorILj27E3EPTIJLj9EEELj32ELj0EL9padding_t14EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(677, 1, 1, 32, 3, 1, 0, 13824)]; unmeasured configurations: 0
+
+void regular_fft_factor<(unsigned int)2, EPT<(unsigned int)2>, (unsigned int)256, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z18regular_fft_factorILj2E3EPTIJLj2EEELj256ELj0EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(1079, 1, 1, 256, 1, 1, 0, 4096)]; unmeasured configurations: 0
+
+void regular_fft_factor<(unsigned int)3, EPT<(unsigned int)3>, (unsigned int)256, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z18regular_fft_factorILj3E3EPTIJLj3EEELj256ELj0EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(720, 1, 1, 256, 1, 1, 0, 6144)]; unmeasured configurations: 0
+
+void regular_fft_factor<(unsigned int)5, EPT<(unsigned int)5>, (unsigned int)256, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z18regular_fft_factorILj5E3EPTIJLj5EEELj256ELj0EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(457, 1, 1, 256, 1, 1, 0, 10240)]; unmeasured configurations: 0
+
+void regular_fft_factor<(unsigned int)7, EPT<(unsigned int)7>, (unsigned int)64, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z18regular_fft_factorILj7E3EPTIJLj7EEELj64ELj0EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(1233, 1, 1, 64, 1, 1, 0, 3584)]; unmeasured configurations: 0
+
+void regular_fft_factor<(unsigned int)8, EPT<(unsigned int)8>, (unsigned int)128, (unsigned int)0, (padding_t)6, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, double, HostConfigPlaceholder>(kernel_arguments_t<T9>)
+Symbol: _Z18regular_fft_factorILj8E3EPTIJLj8EEELj128ELj0EL9padding_t6EL9twiddle_t0EL20loadstore_modifier_t2EL8layout_t1Ejd21HostConfigPlaceholderEv18kernel_arguments_tIT7_E
+Profiles: 1; sampled configurations: [(571, 1, 1, 128, 1, 1, 0, 8192)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::DeviceMergeSortMergeKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::policy_hub<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>>::Policy600, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType *, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType *, unsigned int, select_less<cuda::std::__4::tuple<unsigned long, double>>::type, cuda::std::__4::tuple<unsigned long, double>, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::VSMemHelper>(bool, T4, T5, T6, T8 *, T9 *, T7, T6 *, T6, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::vsmem_t)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10merge_sort26DeviceMergeSortMergeKernelINS2_10policy_hubIN6thrust77THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS12zip_iteratorIN4cuda3std3__45tupleIJNS6_10device_ptrImEENSC_IdEEEEEEEE9Policy600ESG_PNS0_8NullTypeESG_SK_jN11select_lessINSB_IJmdEEEE4typeESM_SJ_NS2_11VSMemHelperEEEvbT2_T3_T4_PT6_PT7_T5_PSS_SS_NS1_7vsmem_tE
+Profiles: 1; sampled configurations: [(3072, 1, 1, 256, 1, 1, 16400, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::DeviceMergeSortMergeKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::policy_hub<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>>::Policy600, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, unsigned int, select_less<cuda::std::__4::tuple<unsigned long, double>>::type, cuda::std::__4::tuple<unsigned long, double>, unsigned long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::VSMemHelper>(bool, T4, T5, T6, T8 *, T9 *, T7, T6 *, T6, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::vsmem_t)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10merge_sort26DeviceMergeSortMergeKernelINS2_10policy_hubIN6thrust77THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS12zip_iteratorIN4cuda3std3__45tupleIJNS6_10device_ptrImEENSC_IdEEEEEEEE9Policy600ESG_SD_SG_SD_jN11select_lessINSB_IJmdEEEE4typeESK_mNS2_11VSMemHelperEEEvbT2_T3_T4_PT6_PT7_T5_PSQ_SQ_NS1_7vsmem_tE
+Profiles: 1; sampled configurations: [(576, 1, 1, 256, 1, 1, 16400, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::DeviceMergeSortBlockSortKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::policy_hub<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>>::Policy600, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType *, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType *, unsigned int, select_less<cuda::std::__4::tuple<unsigned long, double>>::type, cuda::std::__4::tuple<unsigned long, double>, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::VSMemHelper>(bool, T2, T3, T4, T5, T6, T8 *, T9 *, T7, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::vsmem_t)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10merge_sort30DeviceMergeSortBlockSortKernelINS2_10policy_hubIN6thrust77THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS12zip_iteratorIN4cuda3std3__45tupleIJNS6_10device_ptrImEENSC_IdEEEEEEEE9Policy600ESG_PNS0_8NullTypeESG_SK_jN11select_lessINSB_IJmdEEEE4typeESM_SJ_NS2_11VSMemHelperEEEvbT0_T1_T2_T3_T4_PT6_PT7_T5_NS1_7vsmem_tE
+Profiles: 1; sampled configurations: [(3072, 1, 1, 256, 1, 1, 16400, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::DeviceMergeSortBlockSortKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::policy_hub<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>>::Policy600, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, unsigned int, select_less<cuda::std::__4::tuple<unsigned long, double>>::type, cuda::std::__4::tuple<unsigned long, double>, unsigned long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::VSMemHelper>(bool, T2, T3, T4, T5, T6, T8 *, T9 *, T7, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::vsmem_t)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10merge_sort30DeviceMergeSortBlockSortKernelINS2_10policy_hubIN6thrust77THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS12zip_iteratorIN4cuda3std3__45tupleIJNS6_10device_ptrImEENSC_IdEEEEEEEE9Policy600ESG_SD_SG_SD_jN11select_lessINSB_IJmdEEEE4typeESK_mNS2_11VSMemHelperEEEvbT0_T1_T2_T3_T4_PT6_PT7_T5_NS1_7vsmem_tE
+Profiles: 1; sampled configurations: [(576, 1, 1, 256, 1, 1, 16400, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::merge_sort::DeviceMergeSortPartitionKernel<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::zip_iterator<cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<double>>>, unsigned int, select_less<cuda::std::__4::tuple<unsigned long, double>>::type, cuda::std::__4::tuple<unsigned long, double>>(bool, T1, T4 *, T2, T2, T2 *, T3, T2, int)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10merge_sort30DeviceMergeSortPartitionKernelIN6thrust77THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS12zip_iteratorIN4cuda3std3__45tupleIJNS5_10device_ptrImEENSB_IdEEEEEEEjN11select_lessINSA_IJmdEEEE4typeESH_EEvbT_PT2_T0_SN_PSN_T1_SN_i
+Profiles: 1; sampled configurations: [(13, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortOnesweepKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<double, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, double, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long, int, int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(T7 *, T7 *, T5 *, const T5 *, T3 *, const T3 *, T4 *, const T4 *, T6, int, int, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort29DeviceRadixSortOnesweepKernelINS1_5radix10policy_hubIdNS0_8NullTypeEyE10Policy1000ELNS0_9SortOrderE0EdS6_yiiNS1_21identity_decomposer_tEEEvPT5_SC_PT3_PKSD_PT1_PKSH_PT2_PKSL_T4_iiT6_
+Profiles: 1; sampled configurations: [(530, 1, 1, 384, 1, 1, 48128, 0)]; unmeasured configurations: 95
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortOnesweepKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long, int, int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(T7 *, T7 *, T5 *, const T5 *, T3 *, const T3 *, T4 *, const T4 *, T6, int, int, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort29DeviceRadixSortOnesweepKernelINS1_5radix10policy_hubIiNS0_8NullTypeEyE10Policy1000ELNS0_9SortOrderE0EiS6_yiiNS1_21identity_decomposer_tEEEvPT5_SC_PT3_PKSD_PT1_PKSH_PT2_PKSL_T4_iiT6_
+Profiles: 1; sampled configurations: [(1, 1, 1, 384, 1, 1, 31232, 0)]; unmeasured configurations: 2
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortOnesweepKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, unsigned long, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, int, unsigned long, unsigned long long, int, int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(T7 *, T7 *, T5 *, const T5 *, T3 *, const T3 *, T4 *, const T4 *, T6, int, int, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort29DeviceRadixSortOnesweepKernelINS1_5radix10policy_hubIimyE10Policy1000ELNS0_9SortOrderE0EimyiiNS1_21identity_decomposer_tEEEvPT5_SB_PT3_PKSC_PT1_PKSG_PT2_PKSK_T4_iiT6_
+Profiles: 1; sampled configurations: [(5, 1, 1, 384, 1, 1, 45056, 0)]; unmeasured configurations: 22
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortHistogramKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<double, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, double, unsigned long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(T4 *, const T3 *, T4, int, int, T5)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort30DeviceRadixSortHistogramKernelINS1_5radix10policy_hubIdNS0_8NullTypeEyE10Policy1000ELNS0_9SortOrderE0EdyNS1_21identity_decomposer_tEEEvPT2_PKT1_SB_iiT3_
+Profiles: 1; sampled configurations: [(1188, 1, 1, 128, 1, 1, 8192, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortHistogramKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, int, unsigned long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(T4 *, const T3 *, T4, int, int, T5)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort30DeviceRadixSortHistogramKernelINS1_5radix10policy_hubIiNS0_8NullTypeEyE10Policy1000ELNS0_9SortOrderE0EiyNS1_21identity_decomposer_tEEEvPT2_PKT1_SB_iiT3_
+Profiles: 1; sampled configurations: [(1584, 1, 1, 128, 1, 1, 4096, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortHistogramKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, unsigned long, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, int, unsigned long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(T4 *, const T3 *, T4, int, int, T5)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort30DeviceRadixSortHistogramKernelINS1_5radix10policy_hubIimyE10Policy1000ELNS0_9SortOrderE0EiyNS1_21identity_decomposer_tEEEvPT2_PKT1_SA_iiT3_
+Profiles: 1; sampled configurations: [(1584, 1, 1, 128, 1, 1, 4096, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<float, unsigned long, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, float, unsigned long, unsigned long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(const T3 *, T3 *, const T4 *, T4 *, T5, int, int, T6)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort31DeviceRadixSortSingleTileKernelINS1_5radix10policy_hubIfmyE10Policy1000ELNS0_9SortOrderE0EfmyNS1_21identity_decomposer_tEEEvPKT1_PSA_PKT2_PSE_T3_iiT4_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 33856, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(const T3 *, T3 *, const T4 *, T4 *, T5, int, int, T6)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort31DeviceRadixSortSingleTileKernelINS1_5radix10policy_hubIiNS0_8NullTypeEyE10Policy1000ELNS0_9SortOrderE0EiS6_yNS1_21identity_decomposer_tEEEvPKT1_PSB_PKT2_PSF_T3_iiT4_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 33856, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, unsigned long, unsigned long long>::Policy1000, (cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::SortOrder)0, int, unsigned long, unsigned long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::identity_decomposer_t>(const T3 *, T3 *, const T4 *, T4 *, T5, int, int, T6)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort31DeviceRadixSortSingleTileKernelINS1_5radix10policy_hubIimyE10Policy1000ELNS0_9SortOrderE0EimyNS1_21identity_decomposer_tEEEvPKT1_PSA_PKT2_PSE_T3_iiT4_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 33856, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortExclusiveSumKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<double, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long>::Policy1000, unsigned long long>(T2 *)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort33DeviceRadixSortExclusiveSumKernelINS1_5radix10policy_hubIdNS0_8NullTypeEyE10Policy1000EyEEvPT0_
+Profiles: 1; sampled configurations: [(8, 1, 1, 256, 1, 1, 2336, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortExclusiveSumKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::NullType, unsigned long long>::Policy1000, unsigned long long>(T2 *)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort33DeviceRadixSortExclusiveSumKernelINS1_5radix10policy_hubIiNS0_8NullTypeEyE10Policy1000EyEEvPT0_
+Profiles: 1; sampled configurations: [(4, 1, 1, 256, 1, 1, 2336, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix_sort::DeviceRadixSortExclusiveSumKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::radix::policy_hub<int, unsigned long, unsigned long long>::Policy1000, unsigned long long>(T2 *)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail10radix_sort33DeviceRadixSortExclusiveSumKernelINS1_5radix10policy_hubIimyE10Policy1000EyEEvPT0_
+Profiles: 1; sampled configurations: [(4, 1, 1, 256, 1, 1, 2336, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, nan_handling_max<double>>::Policy1000, double *, unsigned int, nan_handling_max<double>, double, cuda::std::__4::identity>(T2, T5 *, T3, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::GridEvenShare<T3>, T4, T6)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce18DeviceReduceKernelINS2_10policy_hubIdj16nan_handling_maxIdEE10Policy1000EPdjS6_dN4cuda3std3__48identityEEEvT0_PT3_T1_NS0_13GridEvenShareISH_EET2_T4_
+Profiles: 1; sampled configurations: [(1489, 1, 1, 256, 1, 1, 80, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<float, unsigned int, nan_handling_max<float>>::Policy1000, float *, unsigned int, nan_handling_max<float>, float, cuda::std::__4::identity>(T2, T5 *, T3, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::GridEvenShare<T3>, T4, T6)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce18DeviceReduceKernelINS2_10policy_hubIfj16nan_handling_maxIfEE10Policy1000EPfjS6_fN4cuda3std3__48identityEEEvT0_PT3_T1_NS0_13GridEvenShareISH_EET2_T4_
+Profiles: 1; sampled configurations: [(745, 1, 1, 256, 1, 1, 44, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<int, unsigned int, cuda::__4::maximum<void>>::Policy1000, int *, unsigned int, cuda::__4::maximum<void>, int, cuda::std::__4::identity>(T2, T5 *, T3, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::GridEvenShare<T3>, T4, T6)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce18DeviceReduceKernelINS2_10policy_hubIijN4cuda3__47maximumIvEEE10Policy1000EPijS8_iNS5_3std3__48identityEEEvT0_PT3_T1_NS0_13GridEvenShareISI_EET2_T4_
+Profiles: 1; sampled configurations: [(745, 1, 1, 256, 1, 1, 44, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, nan_handling_max<double>>::Policy1000, double *, double *, int, nan_handling_max<double>, double, double, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce28DeviceReduceSingleTileKernelINS2_10policy_hubIdj16nan_handling_maxIdEE10Policy1000EPdS9_iS6_ddN4cuda3std3__48identityEEEvT0_T1_T2_T3_T4_T6_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 80, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, cuda::std::__4::plus<void>>::Policy1000, double *, double *, unsigned int, cuda::std::__4::plus<void>, double, double, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce28DeviceReduceSingleTileKernelINS2_10policy_hubIdjN4cuda3std3__44plusIvEEE10Policy1000EPdSC_jS9_ddNS7_8identityEEEvT0_T1_T2_T3_T4_T6_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 80, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<float, unsigned int, nan_handling_max<float>>::Policy1000, float *, float *, int, nan_handling_max<float>, float, float, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce28DeviceReduceSingleTileKernelINS2_10policy_hubIfj16nan_handling_maxIfEE10Policy1000EPfS9_iS6_ffN4cuda3std3__48identityEEEvT0_T1_T2_T3_T4_T6_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 44, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<int, unsigned int, cuda::__4::maximum<void>>::Policy1000, int *, int *, int, cuda::__4::maximum<void>, int, int, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce28DeviceReduceSingleTileKernelINS2_10policy_hubIijN4cuda3__47maximumIvEEE10Policy1000EPiSB_iS8_iiNS5_3std3__48identityEEEvT0_T1_T2_T3_T4_T6_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 44, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::reduce::policy_hub<int, unsigned int, cuda::__4::maximum<void>>::Policy1000, int *, int *, unsigned int, cuda::__4::maximum<void>, int, int, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail6reduce28DeviceReduceSingleTileKernelINS2_10policy_hubIijN4cuda3__47maximumIvEEE10Policy1000EPiSB_jS8_iiNS5_3std3__48identityEEEvT0_T1_T2_T3_T4_T6_
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 44, 0)]; unmeasured configurations: 0
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::DeviceHistogramInitKernel<(int)1, long long, int>(cuda::std::__4::array<int, T1>, cuda::std::__4::array<T2 *, T1>, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::GridQueue<int>)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail9histogram25DeviceHistogramInitKernelILi1ExiEEvN4cuda3std3__45arrayIiXT_EEENS7_IPT0_XT_EEENS0_9GridQueueIiEE
+Profiles: 1; sampled configurations: [(24, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 48
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::DeviceHistogramSweepKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::policy_hub<int, long long, (int)1, (int)1, (bool)1>::Policy1000, (int)0, (int)1, (int)1, int *, long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::Transforms<int, int, int>::ScaleTransform, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::Transforms<int, int, int>::PassThruTransform, int>(T5, cuda::std::__4::array<int, T4>, cuda::std::__4::array<int, T4>, cuda::std::__4::array<T6 *, T4>, cuda::std::__4::array<T6 *, T4>, cuda::std::__4::array<T8, T4>, cuda::std::__4::array<T7, T4>, T9, T9, T9, int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::GridQueue<int>)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail9histogram26DeviceHistogramSweepKernelINS2_10policy_hubIixLi1ELi1ELb1EE10Policy1000ELi0ELi1ELi1EPixNS2_10TransformsIiiiE14ScaleTransformENS9_17PassThruTransformEiEEvT3_N4cuda3std3__45arrayIiXT2_EEESH_NSG_IPT4_XT2_EEESK_NSG_IT6_XT2_EEENSG_IT5_XT2_EEET7_SP_SP_iNS0_9GridQueueIiEE
+Profiles: 1; sampled configurations: [(396, 1, 1, 384, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::DeviceHistogramSweepKernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::policy_hub<int, long long, (int)1, (int)1, (bool)1>::Policy1000, (int)256, (int)1, (int)1, int *, long long, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::Transforms<int, int, int>::ScaleTransform, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::histogram::Transforms<int, int, int>::PassThruTransform, int>(T5, cuda::std::__4::array<int, T4>, cuda::std::__4::array<int, T4>, cuda::std::__4::array<T6 *, T4>, cuda::std::__4::array<T6 *, T4>, cuda::std::__4::array<T8, T4>, cuda::std::__4::array<T7, T4>, T9, T9, T9, int, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::GridQueue<int>)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail9histogram26DeviceHistogramSweepKernelINS2_10policy_hubIixLi1ELi1ELb1EE10Policy1000ELi256ELi1ELi1EPixNS2_10TransformsIiiiE14ScaleTransformENS9_17PassThruTransformEiEEvT3_N4cuda3std3__45arrayIiXT2_EEESH_NSG_IPT4_XT2_EEESK_NSG_IT6_XT2_EEENSG_IT5_XT2_EEET7_SP_SP_iNS0_9GridQueueIiEE
+Profiles: 1; sampled configurations: [(396, 1, 1, 384, 1, 1, 2064, 0)]; unmeasured configurations: 1
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::transform::transform_kernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::transform::policy_hub<(bool)0, cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::counting_iterator<unsigned long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::compile_time_value<(int)1>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::constant_iterator<long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>>::policy1000, int, cuda::std::__4::divides<unsigned long>, unsigned long *, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::counting_iterator<unsigned long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::compile_time_value<(int)1>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::constant_iterator<long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default>>(T2, int, bool, T3, T4, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::transform::kernel_arg<T5>...)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail9transform16transform_kernelINS2_10policy_hubILb0EN4cuda3std3__45tupleIJN6thrust77THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS17counting_iteratorImNSA_11use_defaultESC_SC_NSA_18compile_time_valueILi1EEEEENSA_17constant_iteratorIlSC_SC_EEEEENSA_10device_ptrImEEE10policy1000EiNS7_7dividesImEEPmJSF_SH_EEEvT0_ibT1_T2_DpNS2_10kernel_argIT3_EE
+Profiles: 1; sampled configurations: [(6144, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+void cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::transform::transform_kernel<cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::transform::policy_hub<(bool)0, cuda::std::__4::tuple<thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::counting_iterator<unsigned long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::compile_time_value<(int)1>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::constant_iterator<long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::device_ptr<unsigned long>>::policy1000, int, cuda::std::__4::modulus<unsigned long>, unsigned long *, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::counting_iterator<unsigned long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::compile_time_value<(int)1>>, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::constant_iterator<long, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default, thrust::THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS::use_default>>(T2, int, bool, T3, T4, cub::CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200::detail::transform::kernel_arg<T5>...)
+Symbol: _ZN3cub71CUB_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_12006detail9transform16transform_kernelINS2_10policy_hubILb0EN4cuda3std3__45tupleIJN6thrust77THRUST_300102_SM_500_520_600_610_700_720_750_800_860_870_890_900_1000_1200_NS17counting_iteratorImNSA_11use_defaultESC_SC_NSA_18compile_time_valueILi1EEEEENSA_17constant_iteratorIlSC_SC_EEEEENSA_10device_ptrImEEE10policy1000EiNS7_7modulusImEEPmJSF_SH_EEEvT0_ibT1_T2_DpNS2_10kernel_argIT3_EE
+Profiles: 1; sampled configurations: [(1152, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 82
+
+_exists_nan_pass1
+Symbol: _exists_nan_pass1
+Profiles: 1; sampled configurations: [(1489, 1, 1, 512, 1, 1, 33, 0)]; unmeasured configurations: 187
+
+_exists_nan_pass2
+Symbol: _exists_nan_pass2
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 33, 0)]; unmeasured configurations: 0
+
+background_clip_mask
+Symbol: background_clip_mask
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 652
+
+background_deviation
+Symbol: background_deviation
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 652
+
+choose_peaks
+Symbol: choose_peaks
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 4
+
+clipped_mesh_medians
+Symbol: clipped_mesh_medians
+Profiles: 1; sampled configurations: [(768, 1, 1, 32, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_absolute__float32_float32
+Symbol: cupy_absolute__float32_float32
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_absolute__float64_float64
+Symbol: cupy_absolute__float64_float64
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_add__float64_float64_float64
+Symbol: cupy_add__float64_float64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_add__float64_int64_float64
+Symbol: cupy_add__float64_int64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 24, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_add__int64_int64_int64
+Symbol: cupy_add__int64_int64_int64
+Profiles: 1; sampled configurations: [(3, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_add__int64_int_int64
+Symbol: cupy_add__int64_int_int64
+Profiles: 1; sampled configurations: [(3, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 4
+
+cupy_all
+Symbol: cupy_all
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 512, 0)]; unmeasured configurations: 0
+
+cupy_any
+Symbol: cupy_any
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 512, 0)]; unmeasured configurations: 0
+
+cupy_arange__float_float_float64
+Symbol: cupy_arange__float_float_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 24, 1, 1, 0, 0)]; unmeasured configurations: 5
+
+cupy_arange__int_int_int32
+Symbol: cupy_arange__int_int_int32
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 11
+
+cupy_arange__int_int_int64
+Symbol: cupy_arange__int_int_int64
+Profiles: 1; sampled configurations: [(1, 1, 1, 17, 1, 1, 0, 0)]; unmeasured configurations: 18
+
+cupy_bincount_with_weight_kernel
+Symbol: cupy_bincount_with_weight_kernel
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 2
+
+cupy_bitwise_and__bool_bool_bool
+Symbol: cupy_bitwise_and__bool_bool_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 5
+
+cupy_bitwise_or__bool_bool_bool
+Symbol: cupy_bitwise_or__bool_bool_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_bsum_shfl
+Symbol: cupy_bsum_shfl
+Profiles: 1; sampled configurations: [(5956, 1, 1, 256, 1, 1, 32, 0)]; unmeasured configurations: 387
+
+cupy_clip__int64_int_int_int64
+Symbol: cupy_clip__int64_int_int_int64
+Profiles: 1; sampled configurations: [(16, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_copy__bool_bool
+Symbol: cupy_copy__bool_bool
+Profiles: 1; sampled configurations: [(3, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_copy__bool_int32
+Symbol: cupy_copy__bool_int32
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 2
+
+cupy_copy__complex128_complex128
+Symbol: cupy_copy__complex128_complex128
+Profiles: 1; sampled configurations: [(4565, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_copy__float32_float32
+Symbol: cupy_copy__float32_float32
+Profiles: 1; sampled configurations: [(24576, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 14
+
+cupy_copy__float32_float64
+Symbol: cupy_copy__float32_float64
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 5
+
+cupy_copy__float64_float32
+Symbol: cupy_copy__float64_float32
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 4
+
+cupy_copy__float64_float64
+Symbol: cupy_copy__float64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 19
+
+cupy_copy__float_float32
+Symbol: cupy_copy__float_float32
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 15
+
+cupy_copy__int32_int32
+Symbol: cupy_copy__int32_int32
+Profiles: 1; sampled configurations: [(48, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 178
+
+cupy_copy__int64_float64
+Symbol: cupy_copy__int64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_copy__int64_int32
+Symbol: cupy_copy__int64_int32
+Profiles: 1; sampled configurations: [(4608, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 11
+
+cupy_copy__int64_int64
+Symbol: cupy_copy__int64_int64
+Profiles: 1; sampled configurations: [(3, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 11
+
+cupy_copy__int_int64
+Symbol: cupy_copy__int_int64
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 15
+
+cupy_cub_all_pass1
+Symbol: cupy_cub_all_pass1
+Profiles: 1; sampled configurations: [(1489, 1, 1, 512, 1, 1, 33, 0)]; unmeasured configurations: 4
+
+cupy_cub_all_pass2
+Symbol: cupy_cub_all_pass2
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 33, 0)]; unmeasured configurations: 3
+
+cupy_cub_any_pass1
+Symbol: cupy_cub_any_pass1
+Profiles: 1; sampled configurations: [(1489, 1, 1, 512, 1, 1, 33, 0)]; unmeasured configurations: 5
+
+cupy_cub_any_pass2
+Symbol: cupy_cub_any_pass2
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 33, 0)]; unmeasured configurations: 3
+
+cupy_cub_count_nonzero_pass1
+Symbol: cupy_cub_count_nonzero_pass1
+Profiles: 1; sampled configurations: [(1489, 1, 1, 512, 1, 1, 152, 0)]; unmeasured configurations: 189
+
+cupy_cub_count_nonzero_pass2
+Symbol: cupy_cub_count_nonzero_pass2
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 152, 0)]; unmeasured configurations: 2
+
+cupy_cub_sum
+Symbol: cupy_cub_sum
+Profiles: 1; sampled configurations: [(768, 1, 1, 512, 1, 1, 152, 0)]; unmeasured configurations: 0
+
+cupy_equal__bool_bool_bool
+Symbol: cupy_equal__bool_bool_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_equal__float32_float32_bool
+Symbol: cupy_equal__float32_float32_bool
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 100
+
+cupy_equal__float64_float_bool
+Symbol: cupy_equal__float64_float_bool
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_equal__int32_int_bool
+Symbol: cupy_equal__int32_int_bool
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 11
+
+cupy_exp__float64_float64
+Symbol: cupy_exp__float64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 17, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_fill
+Symbol: cupy_fill
+Profiles: 1; sampled configurations: [(1, 1, 1, 9, 1, 1, 0, 0)]; unmeasured configurations: 2
+
+cupy_getitem_mask
+Symbol: cupy_getitem_mask
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 576
+
+cupy_greater__float64_float64_bool
+Symbol: cupy_greater__float64_float64_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_greater__int32_int_bool
+Symbol: cupy_greater__int32_int_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_greater__int64_int_bool
+Symbol: cupy_greater__int64_int_bool
+Profiles: 1; sampled configurations: [(6, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 12
+
+cupy_greater_equal__float64_float64_bool
+Symbol: cupy_greater_equal__float64_float64_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_greater_equal__int64_int64_bool
+Symbol: cupy_greater_equal__int64_int64_bool
+Profiles: 1; sampled configurations: [(6, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_greater_equal__int64_int_bool
+Symbol: cupy_greater_equal__int64_int_bool
+Profiles: 1; sampled configurations: [(48, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 94
+
+cupy_invert__bool_bool
+Symbol: cupy_invert__bool_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_isfinite__float32_bool
+Symbol: cupy_isfinite__float32_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_isfinite__float64_bool
+Symbol: cupy_isfinite__float64_bool
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_less__int32_int_bool
+Symbol: cupy_less__int32_int_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 12
+
+cupy_less_equal__int64_int_bool
+Symbol: cupy_less_equal__int64_int_bool
+Profiles: 1; sampled configurations: [(3, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_maximum__float64_float32_float64
+Symbol: cupy_maximum__float64_float32_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_maximum__float64_float64_float64
+Symbol: cupy_maximum__float64_float64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_maximum__float64_float_float64
+Symbol: cupy_maximum__float64_float_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_mean
+Symbol: cupy_mean
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 4096, 0)]; unmeasured configurations: 0
+
+cupy_minimum__int64_int_int64
+Symbol: cupy_minimum__int64_int_int64
+Profiles: 1; sampled configurations: [(1, 1, 1, 24, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_minimum__int_int64_int64
+Symbol: cupy_minimum__int_int64_int64
+Profiles: 1; sampled configurations: [(1, 1, 1, 24, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_multiply__complex128_complex128_complex128
+Symbol: cupy_multiply__complex128_complex128_complex128
+Profiles: 1; sampled configurations: [(4565, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_multiply__float64_float64_float64
+Symbol: cupy_multiply__float64_float64_float64
+Profiles: 1; sampled configurations: [(384, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_multiply__float64_float_float64
+Symbol: cupy_multiply__float64_float_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 2
+
+cupy_multiply__float_float32_float32
+Symbol: cupy_multiply__float_float32_float32
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_multiply__float_float64_float64
+Symbol: cupy_multiply__float_float64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_multiply__int64_int64_int64
+Symbol: cupy_multiply__int64_int64_int64
+Profiles: 1; sampled configurations: [(3, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_multiply__int64_int_int64
+Symbol: cupy_multiply__int64_int_int64
+Profiles: 1; sampled configurations: [(3, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 2
+
+cupy_multiply__int_int64_int64
+Symbol: cupy_multiply__int_int64_int64
+Profiles: 1; sampled configurations: [(6, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_negative__float32_float32
+Symbol: cupy_negative__float32_float32
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 11
+
+cupy_negative__float64_float64
+Symbol: cupy_negative__float64_float64
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_nonzero_kernel_incomplete_scan
+Symbol: cupy_nonzero_kernel_incomplete_scan
+Profiles: 1; sampled configurations: [(5956, 1, 1, 512, 1, 1, 128, 0)]; unmeasured configurations: 0
+
+cupy_not_equal__int32_int_bool
+Symbol: cupy_not_equal__int32_int_bool
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_scan_naive
+Symbol: cupy_scan_naive
+Profiles: 1; sampled configurations: [(1, 1, 1, 512, 1, 1, 2176, 0)]; unmeasured configurations: 388
+
+cupy_scatter_max
+Symbol: cupy_scatter_max
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 100
+
+cupy_scatter_min
+Symbol: cupy_scatter_min
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 100
+
+cupy_scatter_update
+Symbol: cupy_scatter_update
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 16
+
+cupy_searchsorted_kernel
+Symbol: cupy_searchsorted_kernel
+Profiles: 1; sampled configurations: [(16, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 16
+
+cupy_square__float64_float64
+Symbol: cupy_square__float64_float64
+Profiles: 1; sampled configurations: [(4608, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 2
+
+cupy_subtract__float32_float32_float32
+Symbol: cupy_subtract__float32_float32_float32
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_subtract__float64_float32_float64
+Symbol: cupy_subtract__float64_float32_float64
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_subtract__float64_float64_float64
+Symbol: cupy_subtract__float64_float64_float64
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_subtract__float64_float_float64
+Symbol: cupy_subtract__float64_float_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 24, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_subtract__float_float64_float64
+Symbol: cupy_subtract__float_float64_float64
+Profiles: 1; sampled configurations: [(16, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_subtract__int64_int_int64
+Symbol: cupy_subtract__int64_int_int64
+Profiles: 1; sampled configurations: [(16, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_subtract__int_int64_int64
+Symbol: cupy_subtract__int_int64_int64
+Profiles: 1; sampled configurations: [(1, 1, 1, 24, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_take
+Symbol: cupy_take
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 104
+
+cupy_true_divide__float64_float64_float64
+Symbol: cupy_true_divide__float64_float64_float64
+Profiles: 1; sampled configurations: [(16, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 3
+
+cupy_true_divide__float64_float_float64
+Symbol: cupy_true_divide__float64_float_float64
+Profiles: 1; sampled configurations: [(4608, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 6
+
+cupy_where__bool_float32_float64_float64
+Symbol: cupy_where__bool_float32_float64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_where__bool_float32_float_float32
+Symbol: cupy_where__bool_float32_float_float32
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_where__bool_float64_float_float64
+Symbol: cupy_where__bool_float64_float_float64
+Profiles: 1; sampled configurations: [(24576, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 2
+
+cupy_where__bool_float_float64_float64
+Symbol: cupy_where__bool_float_float64_float64
+Profiles: 1; sampled configurations: [(1, 1, 1, 1, 1, 1, 0, 0)]; unmeasured configurations: 1
+
+cupy_where__bool_float_float_float64
+Symbol: cupy_where__bool_float_float_float64
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_where__bool_int32_int32_int32
+Symbol: cupy_where__bool_int32_int32_int32
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_where__bool_int32_int_int32
+Symbol: cupy_where__bool_int32_int_int32
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupy_where__bool_int64_int_int64
+Symbol: cupy_where__bool_int64_int_int64
+Profiles: 1; sampled configurations: [(2, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 100
+
+cupyx_scipy_ndimage_binary_erosion_invert_2d_constant_w17_17
+Symbol: cupyx_scipy_ndimage_binary_erosion_invert_2d_constant_w17_17
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupyx_scipy_ndimage_label_connect
+Symbol: cupyx_scipy_ndimage_label_connect
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupyx_scipy_ndimage_label_count
+Symbol: cupyx_scipy_ndimage_label_count
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupyx_scipy_ndimage_label_finalize
+Symbol: cupyx_scipy_ndimage_label_finalize
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupyx_scipy_ndimage_label_init
+Symbol: cupyx_scipy_ndimage_label_init
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+cupyx_scipy_ndimage_label_labels
+Symbol: cupyx_scipy_ndimage_label_labels
+Profiles: 1; sampled configurations: [(23824, 1, 1, 128, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+descent
+Symbol: descent
+Profiles: 1; sampled configurations: [(11912, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+fill_mesh
+Symbol: fill_mesh
+Profiles: 1; sampled configurations: [(3, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+jump
+Symbol: jump
+Profiles: 1; sampled configurations: [(11912, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+measure
+Symbol: measure
+Profiles: 1; sampled configurations: [(220, 1, 1, 256, 1, 1, 18432, 0)]; unmeasured configurations: 80
+
+plateau_paths
+Symbol: plateau_paths
+Profiles: 1; sampled configurations: [(11912, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 0
+
+reconstruct
+Symbol: reconstruct
+Profiles: 1; sampled configurations: [(64, 187, 1, 32, 8, 1, 6804, 0)]; unmeasured configurations: 0
+
+suppress_peaks
+Symbol: suppress_peaks
+Profiles: 1; sampled configurations: [(1, 1, 1, 256, 1, 1, 0, 0)]; unmeasured configurations: 4
+

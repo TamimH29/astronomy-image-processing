@@ -1,0 +1,10 @@
+Workload,Configuration,Frames,Injected sources,Detections,Matched,Missed,False detections,Recall (%),False detection share (%),Median position error (px),Median flux error (%)
+10 medium frames,"Old code, old settings",10,250,238,238,12,0,95.20,0.00,0.066,7.81
+10 medium frames,"Old code, new settings",10,250,247,247,3,0,98.80,0.00,0.064,6.10
+10 medium frames,Current defaults,10,250,250,250,0,0,100.00,0.00,0.065,6.15
+100 generated scenes,"Old code, old settings",100,2500,2307,2307,193,0,92.28,0.00,0.069,10.41
+100 generated scenes,"Old code, new settings",100,2500,2448,2448,52,0,97.92,0.00,0.074,7.43
+100 generated scenes,Current defaults,100,2500,2465,2465,35,0,98.60,0.00,0.074,7.39
+100 large synthetic frames,"Old defaults, CPU 72",100,3400,3504,2928,472,576,86.12,16.44,0.050,4.94
+100 large synthetic frames,"Old defaults, GPU 72",100,3400,3504,2928,472,576,86.12,16.44,0.050,4.94
+100 large synthetic frames,"Old defaults, CPU 1",100,3400,3504,2928,472,576,86.12,16.44,0.050,4.94
