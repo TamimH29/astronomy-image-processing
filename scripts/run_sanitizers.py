@@ -1,4 +1,4 @@
-"""Run the CUDA shared-memory and native CPU race checks."""
+"""Run CUDA memory and race checks and native CPU race checks."""
 
 import argparse
 import os
@@ -25,12 +25,36 @@ def run_checks(prefix, selections, root, env=None):
     return status
 
 
-def racecheck(sanitizer, tests):
+def require_cuda_device():
     subprocess.run([
         sys.executable, "-c",
         "from cupy.cuda.runtime import getDeviceCount; "
         "raise SystemExit(0 if getDeviceCount() else 'A CUDA device is required')",
     ], cwd=ROOT, check=True)
+
+
+def memcheck(sanitizer, tests, inputs, results_dir):
+    require_cuda_device()
+    prefix = [sanitizer, "--tool", "memcheck", "--target-processes", "all",
+              "--launch-timeout", "150", "--error-exitcode", "86", sys.executable]
+    print("Memcheck: GPU tests", flush=True)
+    status = run_checks([*prefix, "-m", "pytest", "-s"],
+                        [tests or ["tests", "-k", "gpu"]], ROOT)
+
+    for index, input_path in enumerate(inputs, start=1):
+        catalog = results_dir / f"catalog-{index}.csv"
+        print(f"Memcheck: {input_path} -> {catalog}", flush=True)
+        result = subprocess.run([
+            *prefix, "-m", "astro_pipeline.run_pipeline", "--input", input_path,
+            "--output", str(catalog), "--pipeline-backend", "gpu", "--workers", "1",
+            "--prefetch", "1", "--tile-size", "1024",
+        ], cwd=ROOT)
+        status = status or result.returncode
+    return status
+
+
+def racecheck(sanitizer, tests):
+    require_cuda_device()
     prefix = [sanitizer, "--tool", "racecheck", "--racecheck-report", "analysis",
               "--racecheck-detect-level", "info", "--target-processes", "all",
               "--launch-timeout", "150", "--error-exitcode", "86",
@@ -91,9 +115,13 @@ def threadsanitizer(compiler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     targets = parser.add_subparsers(dest="target", required=True)
-    gpu = targets.add_parser("racecheck")
-    gpu.add_argument("--compute-sanitizer", default="compute-sanitizer")
-    gpu.add_argument("tests", nargs="*")
+    gpu_memory = targets.add_parser("memcheck")
+    gpu_memory.add_argument("--input", action="append", default=[],
+                            help="FITS directory or glob for an end-to-end run, repeatable")
+    gpu_memory.add_argument("--results-dir", type=Path, help="directory for end-to-end catalogs")
+    for target in (gpu_memory, targets.add_parser("racecheck")):
+        target.add_argument("--compute-sanitizer", default="compute-sanitizer")
+        target.add_argument("tests", nargs="*", help="override the default pytest selection")
     cpu = targets.add_parser("threadsanitizer")
     cpu.add_argument("--cxx", default="g++")
     args = parser.parse_args()
@@ -105,6 +133,11 @@ def main():
         parser.error("Run this target in a Vista compute allocation via Slurm.")
 
     try:
+        if args.target == "memcheck":
+            if args.input and args.results_dir is None:
+                gpu_memory.error("--input requires --results-dir")
+            results_dir = args.results_dir.resolve() if args.results_dir else None
+            return memcheck(args.compute_sanitizer, args.tests, args.input, results_dir)
         if args.target == "racecheck":
             return racecheck(args.compute_sanitizer, args.tests)
         return threadsanitizer(args.cxx)
